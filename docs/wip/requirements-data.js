@@ -1142,7 +1142,7 @@ window.REQUIREMENTS = [
   "spec_doc": "Shock Wave Effect (docs/wip/the_shock_wave_effect.html)",
   "spec_section": "Blast Radius — Accountability ring / Governed Decision Point definition",
   "wip_item": "docs/wip/gdp_record_sketch.html",
-  "next_action": "Tim and GiGi review the 32 proposed High and Critical records on docs/wip/gdp_record_review.html, one vote per record (approved records are then marked approved in GDP_RECORDS); then proposed records for the 30 Moderate (escalation and override) and 21 Low (override) control points.",
+  "next_action": "Tim and GiGi review the proposed records on docs/wip/gdp_record_review.html: the 32 High and Critical, one vote per record (Tim approved all 32 on Nov 28; GiGi to vote), and the 51 Low and Moderate (CL-023), one vote per process group. Approved records are then marked approved in GDP_RECORDS.",
   "decision": null,
   "decisions": [
    {"id": "design", "question": "Approve the decision point record: eight fields, required by Consequence of Error, as written for 7.4.4 and 7.6.1.", "outcome": "approve", "date": "Nov 5, 2026", "tim": "Approve (Nov 5 call)", "gigi": "Approve (Nov 5 call)"}
