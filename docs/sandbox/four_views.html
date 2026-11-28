@@ -1340,9 +1340,11 @@ const DPGOV={Low:'owner and override; reviewed when an exception comes up',Moder
 // decides or verifies, and work products are read from the RACI, work elements and CRUD. The activity's
 // Consequence of Error sets which written fields it needs; an AI-led control point also needs its trigger condition.
 const GDP=SRC.GDP_RECORDS||{},CORK={Low:0,Moderate:1,High:2,Critical:3};
-const GDPF={trigger:'Trigger condition',esc:'Escalation path',over:'Override',doc:'Documentation',rev:'Review cadence'};
-function gdpNeed(a,r){const t=CORK[a.cons],n=[];if(r.lead==='AI-led')n.push('trigger');if(t>=1)n.push('esc');n.push('over');if(t>=2)n.push('doc','rev');return n;}
-function gdpMissing(a,r){const g=GDP[a.code]||{};return gdpNeed(a,r).filter(k=>!(k==='esc'?(g.esc||[]).length:g[k]));}
+const GDPF={wp:'Work products',trigger:'Trigger condition',esc:'Escalation path',over:'Override',doc:'Documentation',rev:'Review cadence'};
+// Work products are required on every record (Tim, Nov 28, 2026): a decision needs a record in the catalog to land in.
+function gdpNeed(a,r){const t=CORK[a.cons],n=['wp'];if(r.lead==='AI-led')n.push('trigger');if(t>=1)n.push('esc');n.push('over');if(t>=2)n.push('doc','rev');return n;}
+const gdpWps=a=>{const x=CRUD.crud[a.code]||{};return (x.C||[]).length+(x.U||[]).length+(x.D||[]).length;};
+function gdpMissing(a,r){const g=GDP[a.code]||{};return gdpNeed(a,r).filter(k=>!(k==='wp'?gdpWps(a):k==='esc'?(g.esc||[]).length:g[k]));}
 const gdpDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+' '+(+m[3])+', '+m[1]:esc(d||'')};
 function gdpTable(a,r){const g=GDP[a.code],t=CORK[a.cons],need=gdpNeed(a,r),miss=gdpMissing(a,r),ar=RACI_ACT[a.code]||{},A0=a.Aroles[0];
   const st=g?(g.status==='approved'?'approved':'proposed'):'';
@@ -1361,7 +1363,7 @@ function gdpTable(a,r){const g=GDP[a.code],t=CORK[a.cons],need=gdpNeed(a,r),miss
     (isOrg()&&g?' This is the reference record; '+esc(ORGNAME())+' has not recorded its own.':'')+'</div><table class="al gdp">';
   h+=row('Owner','on every record',owner,'data');
   h+=row('Decides or verifies','on every record',dec,'data');
-  h+=row('Work products','on every record',wp,'data');
+  h+=row('Work products','required on every record',wp,ids.length?'data':'missing');
   h+=r.lead==='AI-led'?row(GDPF.trigger,'required: AI leads, a person decides flagged instances',...W('trigger',g&&g.trigger&&esc(g.trigger))):row(GDPF.trigger,'only where AI leads','Not needed: a person holds '+r.el+' on every instance.','data',1);
   h+=t>=1?row(GDPF.esc,'required at '+a.cons,...W('esc',escV)):row(GDPF.esc,'not required at Low',escV||'&mdash;',escV?st:'',!escV);
   h+=row(GDPF.over,'required',...W('over',g&&g.over&&esc(g.over)));

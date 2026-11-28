@@ -152,7 +152,7 @@ function card(x){const r=x.r,ra=x.ra,t=CORK[x.cons],ai=!!r.trigger,RT=M.RT;
     '<div class="sub">'+raci+'</div><div class="sub" style="margin-top:3px">'+esc(x.consNote)+'</div></div></div><table class="g">';
   h+=row('Owner','on every record',owner,'data');
   h+=row(x.el==='Verify'?'Verifies':'Decides','on every record',esc(x.el)+(x.elText?': '+esc(x.elText):'')+'.','data');
-  h+=row('Work products','on every record',wp,'data');
+  h+=row('Work products','required on every record',wp,ids.length?'data':'missing');
   h+=ai?row('Trigger condition','required: AI leads, a person decides flagged instances',esc(r.trigger),'proposed'):row('Trigger condition','only where AI leads','Not needed: a person holds '+x.el+' on every instance.','data',1);
   h+=t>=1?row('Escalation path','required at '+x.cons,escV,'proposed'):row('Escalation path','from Moderate up','Not needed at Low.','data',1);
   h+=row('Override','required',esc(r.over),'proposed');

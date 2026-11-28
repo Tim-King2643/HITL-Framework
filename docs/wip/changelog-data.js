@@ -580,5 +580,44 @@ const CHANGE_LOG = [
     "source": "GR-042 next action: proposed records for the Moderate and Low control points (Tim, Nov 28, 2026), after Tim approved the 32 High and Critical records.",
     "reason": "Moderate needs escalation and override; Low needs override; an AI-led control point also needs its trigger condition. Writing them as proposals lets Tim and GiGi react rather than draft, and one vote per process group keeps the review load down.",
     "verified": "Every record has the fields its rating requires and no others, with the trigger condition exactly where the control point is AI-led; every escalation role is in the role catalog or marked *; Findings shows 85 of 85 control points with every required field."
+  },
+  {
+    "id": "CL-024",
+    "date": "2026-11-28",
+    "requestedBy": "Tim",
+    "kind": "crud",
+    "changeType": "decision",
+    "target": {
+      "domain": "7.0",
+      "activities": [
+        "7.1.1.7",
+        "7.1.1.9",
+        "7.1.2.6",
+        "7.1.2.11",
+        "7.1.3.3",
+        "7.2.2.1",
+        "7.2.3.1",
+        "7.5.1.3",
+        "7.5.1.4",
+        "7.5.1.7",
+        "7.6.2.4",
+        "7.7.7.1",
+        "7.7.7.2",
+        "7.7.7.3",
+        "7.7.7.4",
+        "7.7.8.2"
+      ]
+    },
+    "summary": "Every control point's decision now lands in a work product in the catalog: 15 control points that created, updated or deleted none get one, and Work products becomes a required field on every Governed Decision Point record (GR-042).",
+    "from": "15 of the 85 control points touched no work product beyond reading: 7.1.1.7, 7.1.1.9, 7.1.2.6, 7.1.2.11, 7.1.3.3, 7.2.2.1, 7.2.3.1, 7.5.1.3, 7.5.1.4, 7.5.1.7, 7.6.2.4, 7.7.7.1, 7.7.7.2, 7.7.7.3, 7.7.7.4; HR Analytics Report created in 7.7.8.2; Work products shown on a record but not required.",
+    "to": "Communication Record (WP-7-37) updated in 7.1.1.7, 7.1.1.9 and 7.1.3.3; HR Program (WP-7-46) updated in 7.1.2.6 and 7.2.2.1; HR Inquiry Case (WP-7-29) updated in 7.1.2.11; System Configuration Record (WP-7-31) updated in 7.2.3.1; Compensation Plan (WP-7-43) updated in 7.5.1.3 and 7.5.1.4, Benefits Plan (WP-7-44) in 7.5.1.3; Retention Risk Score (WP-7-22) updated in 7.5.1.7; Separation Record (WP-7-26) updated in 7.6.2.4; HR Analytics Report (WP-7-34) created in 7.7.7.1 and updated in 7.7.7.2, 7.7.7.3, 7.7.7.4 and 7.7.8.2. A record with no work product shows Work products as missing.",
+    "files": [
+      "docs/sandbox/pcf7.html",
+      "docs/sandbox/four_views.html",
+      "docs/wip/gdp_record_review.html"
+    ],
+    "source": "Tim, Nov 28, 2026: “shouldn't we have work products in the catalog for every GDP record?”, then yes to the proposed mapping.",
+    "reason": "A decision with no work product has nowhere to be documented or audited, and two of the 15 are High (7.1.2.6, 7.7.7.3), whose records require each decision documented. Each work product keeps one creating process: where the proposed create would have given a second process a create, it is an update instead, and HR Analytics Report is now created where an analysis is scoped (7.7.7.1) rather than where its findings are drawn (7.7.8.2). No work product was added to the catalog.",
+    "verified": "All 85 control points create, update or delete at least one work product; every work product still has exactly one creating process; Findings shows 0 of 85 control points missing a required field."
   }
 ];
