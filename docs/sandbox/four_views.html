@@ -250,7 +250,7 @@ tr.det td{background:#FAFBFD;text-align:left;padding:6px 10px 12px 26px}
 /* Names that wrap line up under their first word, not under the number */
 .anm{display:flex;gap:6px;align-items:baseline}
 /* The Accountable role sits on its own line under the activity name, clear of Assess (Tim, Dec 5, 2026) */
-.arole{display:block;font-size:12px;color:var(--gray);margin-top:2px}.anm>.code,.anm>.tg{flex:0 0 auto}
+.arole{display:block;font-size:12px;color:var(--gray);margin-top:2px;white-space:nowrap}/* one line: it sits under the name, clear of Assess, Notes and the right-hand columns */.anm>.code,.anm>.tg{flex:0 0 auto}
 .ibox .al td{vertical-align:top}
 /* Inside the sandbox page: no page chrome of its own */
 body{background:transparent;padding-bottom:0}
