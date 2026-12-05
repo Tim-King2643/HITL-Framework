@@ -230,7 +230,7 @@ tr.det td{background:#FAFBFD;text-align:left;padding:6px 10px 12px 26px}
 .gdp .rq{display:block;font-weight:400;font-size:10.5px;color:var(--lgray)}.gdp td.s{width:64px;font-size:10.5px;color:var(--lgray);text-align:right;white-space:nowrap}
 .gdp tr.off td,.gdp tr.off td.f{color:var(--lgray);font-weight:400}.gdp ul{margin:0;padding-left:16px}.gdp .sm{font-size:11px;color:var(--lgray);margin-top:2px}
 .dpm{font-size:12px;color:var(--dark);cursor:pointer;border-bottom:1px dotted currentColor;white-space:nowrap}.dpm.red{color:var(--red)}.dpm.sel{font-weight:600}
-.col{display:inline-block;text-align:right;white-space:nowrap}.crole{width:220px;font-size:12.5px;white-space:normal;line-height:1.35}/* an organization's titles can be long: wrap inside the column, never over Assess (Dec 5, 2026) */.cdp{width:145px}.ccoe{width:84px}
+.col{display:inline-block;text-align:right;white-space:nowrap}.cdp{width:145px}.ccoe{width:84px}
 /* Notes as a small link after the name (GR-044), not a column */
 .nlink{margin-left:8px;white-space:nowrap}.nlink .notes-toggle{border:none;background:none;padding:0;font:inherit;font-size:11.5px;font-weight:400;color:#6B7A90;cursor:pointer;text-decoration:underline;text-decoration-color:#C6D0DE;text-underline-offset:3px}
 .nlink .notes-toggle:hover{color:var(--navy)}.nlink .notes-toggle.has-notes{color:var(--navy);background:none}.nlink .notes-count{font-family:inherit;font-size:11.5px;margin-left:2px;color:inherit}
@@ -248,7 +248,9 @@ tr.det td{background:#FAFBFD;text-align:left;padding:6px 10px 12px 26px}
 /* A blank line's worth of space under each activity, to separate one from the next */
 .wt tr.wr > td{padding-bottom:26px}
 /* Names that wrap line up under their first word, not under the number */
-.anm{display:flex;gap:6px;align-items:baseline}.anm>.code,.anm>.tg{flex:0 0 auto}
+.anm{display:flex;gap:6px;align-items:baseline}
+/* The Accountable role sits on its own line under the activity name, clear of Assess (Tim, Dec 5, 2026) */
+.arole{display:block;font-size:12px;color:var(--gray);margin-top:2px}.anm>.code,.anm>.tg{flex:0 0 auto}
 .ibox .al td{vertical-align:top}
 /* Inside the sandbox page: no page chrome of its own */
 body{background:transparent;padding-bottom:0}
@@ -1170,14 +1172,14 @@ function workMain(){
       f.push(as.length+' of '+L.length+' assessed. '+(past.length?past.length+' past the ceiling'+(cov.length?', '+cov.length+' of them covered by an approved override':'')+'. ':'None past its ceiling. ')+(pe.length?pe.map(a=>a.code+' '+pastEls(a).join(', ')).join('; ')+' past '+(pe.length>1?'their':'its')+' element ceiling, even though the activit'+(pe.length>1?'ies are':'y is')+' within its ceiling.':''));}
   }
   h+='<div class="card"><h3>What this shows</h3><ul class="find">'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
-  h+='<div class="card" style="padding:0;overflow-x:auto"><table class="t wt"><thead><tr><th><div class="ahead hd"><span>Activity <span style="font-weight:400;text-transform:none;letter-spacing:0">&mdash; click a step, an arrow, the lock, the control point or the rating</span></span><span class="aright">'+''+'<span class="col crole" title="The Human Accountability Anchor">Accountable role</span><span class="col cdp">Control point</span><span class="col ccoe">Consequence of Error</span></span></div></th></tr>'+'</thead><tbody>';
+  h+='<div class="card" style="padding:0;overflow-x:auto"><table class="t wt"><thead><tr><th><div class="ahead hd"><span>Activity <span style="font-weight:400;text-transform:none;letter-spacing:0">&mdash; click a step, an arrow, the lock, the control point or the rating</span></span><span class="aright">'+''+'<span class="col cdp">Control point</span><span class="col ccoe">Consequence of Error</span></span></div></th></tr>'+'</thead><tbody>';
   let proc='';
   L.forEach(a=>{
     const head=!a.proc.startsWith(a.code+' ');
     if(a.proc!==proc&&head){proc=a.proc;h+=procRow(proc);}
     if(head&&!opened['p'+l3Of(a)]) return;
     const pe=pastEls(a), box=infoBox(a);
-    h+='<tr class="wr"><td><div class="ahead"><span class="anm"><span class="code">'+a.code+'</span><span>'+esc(a.name)+(pe.length?' <span class="red" title="An element is past its own ceiling">\u25CF</span>':'')+nBtn(a.code)+'</span></span><span class="aright">'+'<span class="col crole">'+a.Aroles.map(rn).join(', ')+'</span><span class="col cdp">'+dpTag(a)+'</span><span class="col ccoe"><span class="acons'+((S.wsel[a.code]||{}).t==='coe'?' sel':'')+'" style="color:'+CONSC[a.cons]+'" onclick="wpick(\''+a.code+'\',\'coe\',0)" title="Consequence of Error">'+a.cons+'</span></span></span></div>'+ramp(a,true)+(isOrg()?'<a class="assess abs'+((S.wsel[a.code]||{}).t==='assess'?' sel':'')+'" href="javascript:void 0" onclick="openGrid(\''+a.code+'\')" title="Who leads each work element in this organization">'+(canEdit()?(ABCSTAGE[a.code]?'Reassess':'Assess'):'View')+'</a>':'')+nPanel(a.code)+'</td></tr>';
+    h+='<tr class="wr"><td><div class="ahead"><span class="anm"><span class="code">'+a.code+'</span><span>'+esc(a.name)+(pe.length?' <span class="red" title="An element is past its own ceiling">\u25CF</span>':'')+nBtn(a.code)+'<span class="arole" title="The Human Accountability Anchor">Accountable: '+a.Aroles.map(rn).join(', ')+'</span></span></span><span class="aright">'+'<span class="col cdp">'+dpTag(a)+'</span><span class="col ccoe"><span class="acons'+((S.wsel[a.code]||{}).t==='coe'?' sel':'')+'" style="color:'+CONSC[a.cons]+'" onclick="wpick(\''+a.code+'\',\'coe\',0)" title="Consequence of Error">'+a.cons+'</span></span></span></div>'+ramp(a,true)+(isOrg()?'<a class="assess abs'+((S.wsel[a.code]||{}).t==='assess'?' sel':'')+'" href="javascript:void 0" onclick="openGrid(\''+a.code+'\')" title="Who leads each work element in this organization">'+(canEdit()?(ABCSTAGE[a.code]?'Reassess':'Assess'):'View')+'</a>':'')+nPanel(a.code)+'</td></tr>';
     if(box) h+='<tr class="det"><td colspan="1">'+box+'</td></tr>';
   });
   return h+'</tbody></table></div>';
