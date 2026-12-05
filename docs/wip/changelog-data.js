@@ -619,5 +619,31 @@ const CHANGE_LOG = [
     "source": "Tim, Nov 28, 2026: “shouldn't we have work products in the catalog for every GDP record?”, then yes to the proposed mapping.",
     "reason": "A decision with no work product has nowhere to be documented or audited, and two of the 15 are High (7.1.2.6, 7.7.7.3), whose records require each decision documented. Each work product keeps one creating process: where the proposed create would have given a second process a create, it is an update instead, and HR Analytics Report is now created where an analysis is scoped (7.7.7.1) rather than where its findings are drawn (7.7.8.2). No work product was added to the catalog.",
     "verified": "All 85 control points create, update or delete at least one work product; every work product still has exactly one creating process; Findings shows 0 of 85 control points missing a required field."
+  },
+  {
+    "id": "CL-025",
+    "date": "2026-12-05",
+    "requestedBy": "Tim",
+    "kind": "business-rules",
+    "changeType": "decision",
+    "target": {
+      "domain": "7.0"
+    },
+    "summary": "The Business Rules Catalog becomes master data: its 18 rules move into the sandbox as BUSINESS_RULES, the catalog page becomes a live view of them, and the four views' gate assessments read their rule text from the same table (GR-050).",
+    "from": "Rule wording lived in the catalog sketch (docs/wip/business_rules_catalog_sketch.html), with BR-16, BR-17 and BR-18 copied by hand into four_views.html. BR-14 said the decision point record box was planned and did not list Work products as required; BR-15's list of tracked values stopped at work elements; BR-16 to BR-18 named the readiness pilot worksheet and the step evidence record as where they apply.",
+    "to": "BUSINESS_RULES in docs/sandbox/pcf7.html, one rule per line (16 adopted, 2 proposed), handed to the four views through FV_SOURCE. docs/wip/business_rules_catalog.html reads it live; the sketch's address redirects there. BR-14 matches the built record (Work products and override on every record, trigger where AI leads, escalation from Moderate, documentation and review cadence from High), and its example counts the records by rating. BR-15 adds decision point records and business rules to the tracked values. BR-16 to BR-18 name the Readiness Gate assessments they apply in. The CI check now tracks BUSINESS_RULES.",
+    "files": [
+      "docs/sandbox/pcf7.html",
+      "docs/sandbox/four_views.html",
+      "docs/wip/business_rules_catalog.html",
+      "docs/wip/business_rules_catalog_sketch.html",
+      "docs/wip/index.html",
+      "docs/wip/requirements-data.js",
+      "docs/wip/requirements_register.html",
+      "scripts/check-changelog-audit.mjs"
+    ],
+    "source": "Tim, Dec 5, 2026: go ahead with the BUSINESS_RULES master-data table and live view proposed on the sketch (GR-050).",
+    "reason": "The gate assessments carried hand copies of three rules, kept in sync by a comment. With the wording in one table beside the other master data, a rule is changed once, the change is logged and checked by CI like any other master data, and every page that shows it follows.",
+    "verified": "All 18 rules carry the sketch's wording except the four updated above; BR-16 to BR-18 in the gate assessments render the same text as before; every rule's worked example computes without an error when the catalog page's code is run against the sandbox file; BR-14 counts 85 control points, 2 approved and 83 proposed, none missing a required field, matching Findings; the CI check passes with this entry and fails on a rule edit without one."
   }
 ];

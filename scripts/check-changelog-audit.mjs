@@ -96,6 +96,13 @@ const TRACKED = [
     pattern: /"\d+(?:\.\d+)+"\s*:\s*\{\s*esc\s*:/,
     label: "a decision point record in GDP_RECORDS",
   },
+  {
+    file: "docs/sandbox/pcf7.html",
+    // Business rules (GR-050, CL-025), one rule per line, e.g.
+    //   { id:"BR-07", group:"Consequence of Error", title:"Who takes the exceptions", status:"adopted", ... },
+    pattern: /\{\s*id:\s*"BR-/,
+    label: "a business rule in BUSINESS_RULES",
+  },
 ];
 
 function git(args) {
