@@ -138,6 +138,32 @@ table.t{width:100%;border-collapse:collapse}
 .z{color:#B0B8C6}
 .chg{background:var(--hl)}
 .small{font-size:11px;color:var(--lgray)}
+/* Who holds the work (role map, Dec 5, 2026) */
+.rmt{border-bottom:1px dotted currentColor}
+.rmu{font-size:10px;font-weight:600;background:#FEF3C7;color:#8A5A00;border-radius:8px;padding:0 6px;white-space:nowrap}
+.rmban{background:#FEF3C7;border:1px solid #F0C67A;color:#7A5A1E;border-radius:8px;padding:9px 14px;font-size:12.5px;margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;line-height:1.5}
+.rmban button,.rm-btn{font:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:6px;border:1px solid #C6D8EE;background:#fff;color:var(--navy-d);cursor:pointer;white-space:nowrap}
+.rm-btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}.rm-btn:disabled{opacity:.5;cursor:default}
+.rm-bar{height:6px;background:#E5EAF2;border-radius:3px;overflow:hidden;margin:4px 0 2px}.rm-bar i{display:block;height:100%;background:var(--navy)}
+.rm-plist{border:1px solid var(--border);border-radius:8px;background:#fff;max-height:340px;overflow-y:auto}
+.rm-plist .g{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--lgray);font-weight:600;padding:8px 10px 3px}
+.rm-plist .p{display:flex;gap:8px;align-items:baseline;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--gray)}
+.rm-plist .p:hover{background:#F4F6FB}.rm-plist .p.on{background:#E8F0FB;color:var(--navy-d);font-weight:600}
+.rm-plist .p .n{margin-left:auto;font-size:11px;color:var(--lgray);white-space:nowrap}.rm-plist .p .n.done{color:#166534;font-weight:600}
+.rm-warn{background:#FEF3C7;color:#8A5A00;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:12px;line-height:1.5}
+.rm-ul{margin:0 0 10px 18px;font-size:12.5px;color:var(--gray);line-height:1.6}.rm-ul li{margin-bottom:4px}
+.rm-act{margin:14px 0 4px;font-weight:600;color:var(--navy-d);font-size:13px}
+.rm-t{table-layout:fixed}
+.rmtab th,.rmtab td{text-align:left!important;vertical-align:middle}
+.rmtab th{background:none;color:var(--lgray);border-bottom:1px solid var(--border);padding:4px 6px}.rmtab td{padding:5px 6px}
+.rm-in{display:flex;gap:6px;align-items:center}
+.rm-in input[list],#rmNew{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid #C6D8EE;border-radius:5px;background:#fff}
+.rm-in input.open{border-color:#F0C67A;background:#FFFBEB}.rm-in input:disabled{background:#F4F6FB;color:var(--lgray)}
+.rm-in .nb{font-size:11px;white-space:nowrap;color:var(--lgray);display:flex;gap:4px;align-items:center;cursor:pointer}
+.rm-next{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mt{display:inline-block;font-size:10.5px;font-weight:600;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.mt.one{background:#E6F4EA;color:#166534}.mt.many{background:#E8F0FB;color:var(--navy)}.mt.split{background:#EDE7F6;color:#5B3C9A}
+.mt.unk{background:#FEF3C7;color:#8A5A00}.mt.theirs{background:#EEF1F6;color:var(--lgray)}.mt.diff{background:#EDE7F6;color:#5B3C9A}
 .tg{display:inline-block;width:12px;color:var(--navy);font-weight:700}
 .t tr.tier.proc td{font-weight:400;color:var(--dark);font-size:13px;padding-top:9px;padding-bottom:9px}
 .prow{display:flex;align-items:flex-start;gap:12px}
@@ -431,12 +457,13 @@ function setPMode(v){S.pmode=v;render();}
 // People's left column mirrors Work's (Tim, Oct 31, 2026): Show Dashboard or Activities. The dashboard covers every
 // process group; Activities opens on all of them, with the Process group selector and the activity-level displays.
 function peopleSide(){
-  const dash=S.pmode==='pdash';
+  const dash=S.pmode==='pdash',walk=S.pmode==='walk';
   let h='<div class="q">'+VIEWS[1].q+'</div>'+
-   '<h5>Show</h5><div class="stack">'+[['pdash','Dashboard'],['acts','Activities']].map(o=>'<button class="'+((o[0]==='pdash')===dash?'on':'')+'" onclick="'+(o[0]==='acts'?'S.wg=\'all\';':'')+'setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
+   '<h5>Show</h5><div class="stack">'+[['pdash','Dashboard'],['acts','Activities'],['walk','Who holds the work']].map(o=>'<button class="'+((o[0]==='walk'?walk:o[0]==='pdash'?dash:!dash&&!walk)?'on':'')+'" onclick="'+(o[0]==='acts'?'S.wg=\'all\';':'')+'setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
    (dash?'<h5>Color the squares by</h5>'+btns([['raci','RACI letter'],['stage','Stage'],['cons','Consequence of Error'],['dp','Control point']],'penc')+
      (S.penc==='stage'||S.penc==='dp'?'<h5>Where the work is</h5><div class="stack">'+dbWhereOpts().map(o=>'<button class="'+(dbWhere()===o[0]?'on':'')+'" onclick="S.dwhere=\''+o[0]+'\';render()">'+o[1]+'</button>').join('')+'</div>':''):'')+
-   '<p style="margin-top:10px">Every role in the catalog, the activities it is Responsible and Accountable for, and what is left for a person in each as the work moves up the ramp. Accountability doesn&rsquo;t move with the work.</p>';
+   (walk?'':'<p style="margin-top:10px">Every role in the catalog, the activities it is Responsible and Accountable for, and what is left for a person in each as the work moves up the ramp. Accountability doesn&rsquo;t move with the work.</p>');
+  if(walk) return h+rmSide();
   if(!dash) h+='<h5>Process group</h5><select class="gsel" onchange="S.wg=this.value;render()"><option value="all">All process groups</option>'+DATA.groups.map(g=>'<option value="'+g[0]+'"'+(S.wg===g[0]?' selected':'')+'>'+g[0]+' '+esc(g[1])+'</option>').join('')+'</select>'+
    '<h5>Show</h5><div class="stack">'+[['acts','RACI by role and activity'],['raci','Who is Responsible and Accountable'],['load','What is left for a person as the work moves up']].map(o=>'<button class="'+(S.pmode===o[0]?'on':'')+'" onclick="setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
   if(S.pmode==='acts'){
@@ -463,6 +490,7 @@ function peopleMain(){
   const base=tally('Human-only',PA), now=tally(S.stage,PA), R=now.roles, B=base.roles;
   const names=DATA.roles.map(r=>r.name).filter(n=>B[n].acc||B[n].resp||R[n].left);
   if(S.pmode==='pdash') return peopleDash();
+  if(S.pmode==='walk') return rmMain();
   if(S.pmode==='acts') return peopleActs();
   if(S.pmode==='raci'){
     const noR=PA.filter(a=>a.R.includes(a.A)).length;
@@ -489,7 +517,7 @@ function peopleMain(){
     let tier='';DATA.roles.forEach(r=>{const n=r.name;if(r.tier!==tier){tier=r.tier;h+='<tr class="tier"><td colspan="8">'+tier+'</td></tr>';}
       const x=B[n],c=RC[n],z=v=>v||'<span class="z">0</span>',hc=rH(n,'cur'),dr=direct(n).length,sp=span(n);
       const L=PA.filter(a=>a.Aroles.includes(n));
-      h+='<tr class="r" onclick="opened[\'r'+n+'\']=!opened[\'r'+n+'\'];render()"><td><span class="tg">'+(opened['r'+n]?'−':'+')+'</span>'+esc(n)+'</td><td>'+z(x.acc)+'</td><td>'+z(x.resp)+'</td><td>'+z(c.C)+'</td><td>'+z(c.I)+'</td><td>'+z(dpn(n))+'</td>'+
+      h+='<tr class="r" onclick="opened[\'r'+n+'\']=!opened[\'r'+n+'\'];render()"><td><span class="tg">'+(opened['r'+n]?'−':'+')+'</span>'+rn(n)+'</td><td>'+z(x.acc)+'</td><td>'+z(x.resp)+'</td><td>'+z(c.C)+'</td><td>'+z(c.I)+'</td><td>'+z(dpn(n))+'</td>'+
         '<td class="hide-s">'+(hc==null?'<span class="z">—</span>':hFig(String(hc),'hc'+n)+' → '+hFig(String(rH(n,'ceil')),'hk'+n)+'<div class="small">'+hLabel(L,'cur')+'</div>')+'</td>'+
         '<td class="hide-s" style="text-align:left">'+(r.reportsTo?'Reports to '+esc(r.reportsTo):'Top of the role catalog')+(dr?'<div class="small">'+dr+' direct report'+(dr>1?'s':'')+', '+sp+' in span</div>':'')+'</td></tr>';
       if(hc!=null) h+=hCalcRow([opened['hc'+n]?'Current: '+rCalc(n,'cur')+'.':'',opened['hk'+n]?'Ceiling: '+rCalc(n,'ceil')+'.':''].filter(Boolean),8);
@@ -522,7 +550,7 @@ function peopleMain(){
     if(r.tier!==tier){tier=r.tier;h+='<tr class="tier"><td colspan="7">'+tier+'</td></tr>';}
     const x=R[n],b=B[n],c=(v,bv)=>'<td class="'+(v!==bv?'chg':'')+'">'+(v?v:'<span class="z">0</span>')+'</td>';
     const sh=pct(x.leftHC,x.left), bs=pct(b.leftHC,b.left);
-    h+='<tr class="r" onclick="opened[\''+n+'\']=!opened[\''+n+'\'];render()"><td><span class="tg">'+(opened[n]?'−':'+')+'</span>'+esc(n)+'</td><td>'+x.acc+'</td>'+c(x.work,b.work)+c(x.approve,b.approve)+c(x.exc+x.escIn,b.exc+b.escIn)+'<td class="hide-s '+(x.answer!==b.answer?'chg':'')+'">'+(x.answer||'<span class="z">0</span>')+'</td><td class="'+(sh!==bs?'chg':'')+'">'+sh+(x.left?' <span class="small" style="white-space:nowrap">'+x.leftHC+' of '+x.left+'</span>':'')+(sh!==bs?'<div class="small" style="white-space:nowrap">Human-only '+bs+'</div>':'')+'</td></tr>';
+    h+='<tr class="r" onclick="opened[\''+n+'\']=!opened[\''+n+'\'];render()"><td><span class="tg">'+(opened[n]?'−':'+')+'</span>'+rn(n)+'</td><td>'+x.acc+'</td>'+c(x.work,b.work)+c(x.approve,b.approve)+c(x.exc+x.escIn,b.exc+b.escIn)+'<td class="hide-s '+(x.answer!==b.answer?'chg':'')+'">'+(x.answer||'<span class="z">0</span>')+'</td><td class="'+(sh!==bs?'chg':'')+'">'+sh+(x.left?' <span class="small" style="white-space:nowrap">'+x.leftHC+' of '+x.left+'</span>':'')+(sh!==bs?'<div class="small" style="white-space:nowrap">Human-only '+bs+'</div>':'')+'</td></tr>';
     if(opened[n]) h+='<tr class="det"><td colspan="7"><table class="al">'+x.acts.sort((p,q)=>p.code.localeCompare(q.code,undefined,{numeric:true})).map(a=>'<tr><td class="code">'+a.code+'</td><td>'+esc(a.name)+'</td><td>'+a.s+'</td><td>'+(a.k==='answer'?(a.s==='Automation'?'Accountable; no person in the instance':'Accountable; another role does the work'):LBL[a.k]+(a.acc?' (and Accountable)':''))+'</td><td class="'+(HC[a.cons]?'hc':'')+'"><span class="acons'+(opened['c'+n+a.code]?' sel':'')+'" onclick="opened[\'c'+n+a.code+'\']=!opened[\'c'+n+a.code+'\'];render()" title="Consequence of Error">'+a.cons+'</span></td></tr>'+
       (opened['c'+n+a.code]?'<tr><td colspan="5">'+coeBox(ACT[a.code],{s:a.s,close:'<button class="ix" onclick="opened[\'c'+n+a.code+'\']=false;render()">\u00d7</button>'})+'</td></tr>':'')).join('')+'</table></td></tr>';
   });
@@ -540,7 +568,7 @@ function coeBox(a,ppl,close){
   if(ppl) return coeHead(a,ppl.close)+'<div class="ev">'+coeCount(a)+' '+pplRoute(a,ppl.s)+'</div></div>';
   const on=CF.filter(([k])=>(a.cf||[]).includes(k)).length;
   return coeHead(a,close||X(a))+'<div class="ev">'+coeCount(a)+' '+(hc
-     ?'High or Critical: exceptions go to the Accountable role ('+esc(a.Aroles.join(', '))+').'+hoNote(a)
+     ?'High or Critical: exceptions go to the Accountable role ('+a.Aroles.map(rn).join(', ')+').'+hoNote(a)
      :'Low or Moderate: exceptions go to the role doing the work ('+esc(worker)+').')+'</div></div>';
 }
 function coeCount(a){return CF.filter(([k])=>(a.cf||[]).includes(k)).length+' of 6 factors decided this rating.'}
@@ -555,7 +583,7 @@ function pplRoute(a,st){
   const how=!hc?'Low or Moderate: exceptions go to the role doing the work':S.esc==='A'?'High or Critical: exceptions go to the Accountable role':S.esc==='mgr'?'High or Critical: exceptions go to the manager of the role doing the work':'High or Critical: exceptions stay with the role doing the work';
   const c=derivedCeil(a);
   const now=st==='Agent-delegation'?'At the selected stage it runs on flagged exceptions, so this applies now.'
-    :st==='Automation'?'At the selected stage it is at Automation: no person sees an instance, and the Accountable role ('+esc(a.Aroles.join(', '))+') stays answerable.'
+    :st==='Automation'?'At the selected stage it is at Automation: no person sees an instance, and the Accountable role ('+a.Aroles.map(rn).join(', ')+') stays answerable.'
     :rank(c)<4?'Its ceiling ('+c+') keeps a person doing or approving every instance, so it never runs on flagged exceptions.'
     :'At the selected stage it is at '+st+', so it has no flagged exceptions yet; this applies once it reaches Agent-delegation.';
   const live=st==='Agent-delegation';
@@ -913,8 +941,8 @@ const rdSel=(key,f,wk)=>'<select class="rds'+(wk?' wk':'')+'" style="background:
 function rdFacts(a,to,d,who){const els=stageEls(a,to),ctl=ctlOf(a),obj=(WORKED[a.code]||{}).obj||{},A0=a.Aroles[0],role=n=>DATA.roles.find(x=>x.name===n)||{},xR=((RACI_ACT[a.code]||{}).x||{}).R||[];
   const AIel=elsOf(a).filter(e=>lr(els[e])>=2),L=[],lst=x=>x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0]||'';
   if(d==='clarity'){if(who)L.push(esc(who)+' is '+(a.Aroles.includes(who)?'Accountable':'Responsible')+' here.');L.push('At '+to+', who leads each element: '+elsOf(a).map(e=>e+' '+els[e]).join(', ')+'.');L.push('Stays with a person: '+(elsOf(a).filter(e=>els[e]==='Human').join(', ')||'none')+'. AI leads: '+(AIel.join(', ')||'none')+'.');
-    L.push('Accountable '+esc(a.Aroles.join(', '))+(a.R.length?'; Responsible '+esc(a.R.join(', ')):'')+(xR.length?' (and '+esc(xR.join(', '))+')':'')+'.');}
-  if(d==='authority'){L.push('Control element: '+ctl+(obj[ctl]?' &mdash; &ldquo;'+esc(obj[ctl])+'&rdquo;':'')+', '+els[ctl]+' at '+to+'. A '+(ctl==='Verify'?'verification':'decision')+' point, anchored on '+esc(A0)+'.');
+    L.push('Accountable '+a.Aroles.map(rn).join(', ')+(a.R.length?'; Responsible '+a.R.map(rn).join(', '):'')+(xR.length?' (and '+esc(xR.join(', '))+')':'')+'.');}
+  if(d==='authority'){L.push('Control element: '+ctl+(obj[ctl]?' &mdash; &ldquo;'+esc(obj[ctl])+'&rdquo;':'')+', '+els[ctl]+' at '+to+'. A '+(ctl==='Verify'?'verification':'decision')+' point, anchored on '+rn(A0)+'.');
     L.push('The Governed Decision Point record at '+a.cons+' requires: '+(DPGOV[a.cons]||'owner and override')+' (GR-042).');}
   if(d==='skill'){const ev=elsOf(a).filter(e=>['Evaluate','Verify','Draft'].includes(e)&&els[e]!=='Human');L.push(ev.length?'The person evaluates AI-assisted work in '+lst(ev)+': '+ev.map(e=>'&ldquo;'+esc(obj[e]||e)+'&rdquo;').join('; ')+'.':'No element where the person reviews AI-assisted work at '+to+'.');
     if(a.f.length)L.push('Ceiling factors that keep work with a person: '+a.f.map(f=>FL[f]).join(', ')+'.');}
@@ -924,11 +952,11 @@ function rdFacts(a,to,d,who){const els=stageEls(a,to),ctl=ctlOf(a),obj=(WORKED[a
     L.push(ch.length?ch.length+' checked input'+(ch.length>1?'s':'')+' at '+to+': '+ch.map(x=>esc(x.w.name)).join(', ')+'.':'No AI-touched input to check at '+to+'.');
     if(un.length)L.push(un.length+' unchecked input'+(un.length>1?'s':'')+': '+un.map(x=>esc(x.w.name)).join(', ')+'.');
     const load=n=>DATA.acts.filter(b=>b.Aroles.includes(n)||b.R.includes(n)).length;L.push((who?[who]:[...new Set(a.Aroles.concat(a.R))]).map(r=>esc(r)+' holds A or R on '+load(r)+' activities').join('; ')+'.');}
-  if(d==='manager'&&who&&who!==A0){const m=role(who).reportsTo;L.push(esc(who)+' reports to '+esc(m||'—')+(m===A0?', who is also the Accountable role here: the manager and the accountable decision-maker are the same role.':'.'));L.push(esc(A0)+' reports to '+esc(role(A0).reportsTo||'—')+'.');}
-  else if(d==='manager'){const rp=role(A0);if(!rp.reportsTo)L.push('Top of the role catalog: no manager above '+esc(A0)+'. Use the Governance/Oversight Body variant; the actual body must be evidenced, not assumed.');
-    else{L.push(esc(A0)+' reports to '+esc(rp.reportsTo)+'.');a.R.filter(r=>r!==A0).forEach(r=>{const m=role(r).reportsTo;L.push(esc(r)+' reports to '+esc(m||'—')+(m===A0?', who is also the Accountable role here: the manager and the accountable decision-maker are the same role.':'.'));});}}
+  if(d==='manager'&&who&&who!==A0){const m=role(who).reportsTo;L.push(esc(who)+' reports to '+esc(m||'—')+(m===A0?', who is also the Accountable role here: the manager and the accountable decision-maker are the same role.':'.'));L.push(rn(A0)+' reports to '+(role(A0).reportsTo?rn(role(A0).reportsTo):'—')+'.');}
+  else if(d==='manager'){const rp=role(A0);if(!rp.reportsTo)L.push('Top of the role catalog: no manager above '+rn(A0)+'. Use the Governance/Oversight Body variant; the actual body must be evidenced, not assumed.');
+    else{L.push(rn(A0)+' reports to '+rn(rp.reportsTo)+'.');a.R.filter(r=>r!==A0).forEach(r=>{const m=role(r).reportsTo;L.push(esc(r)+' reports to '+esc(m||'—')+(m===A0?', who is also the Accountable role here: the manager and the accountable decision-maker are the same role.':'.'));});}}
   if(d==='governance'){L.push('Consequence of Error '+a.cons+(a.cf&&a.cf.length?' ('+CF.filter(([k])=>a.cf.includes(k)).map(x=>x[1]).join(', ')+')':'')+'. '+(HC[a.cons]?'The ceiling cannot be overridden.':'An override is possible with evidence (GR-054).'));
-    L.push('Progression Ceiling '+derivedCeil(a)+'; ceiling factors '+(a.f.map(f=>FL[f]).join(', ')||'none')+'. Owner of the outcome: '+esc(A0)+'.');}
+    L.push('Progression Ceiling '+derivedCeil(a)+'; ceiling factors '+(a.f.map(f=>FL[f]).join(', ')||'none')+'. Owner of the outcome: '+rn(A0)+'.');}
   if(d==='change'){const Pp=DATA.acts.filter(b=>b.proc===a.proc);L.push('<span class="small">No work-side evidence of the organization&rsquo;s change load.</span>');L.push('In the same process ('+a.proc+'), '+Pp.filter(b=>rank(derivedCeil(b))>=2).length+' of '+Pp.length+' activities can move to Augmentation or beyond.');}
   if(d==='evidence')L.push('Reference Model: Modeled, no technical evidence yet. The organization&rsquo;s element assessment carries evidence type and the reference it was assessed against.');
   return '<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';}
@@ -948,22 +976,22 @@ function rdDetail(a,d,ov){const r=RD.role,key=ov?'_over|manager':rdKey(d,r),x=RD
 const rdHas=(d,r)=>{const x=RD.dims[rdKey(d,r)]||{};return Object.values(x).some(v=>(v||'').trim())};
 function rdExp(k){if(!RD)return;RD.exp[k]=!RD.exp[k];render();}
 function rdPanel(a,k){const ly=RD.layer||'role',isR=ly==='role',R=rdRoles(a),rl=rdRoll(a,RD.cells),ov=rdOver(a),c=RD.cells,multi=isR&&R.length>1&&HC[a.cons],nc=multi?3:2,sel=RD.role,LT={role:'Assess role readiness',org:'Assess organizational readiness',over:'Assess governance oversight'};
-  let h='<div class="rdp"><h4>'+LT[ly]+' &middot; '+a.code+' to '+RD.to+'</h4><div class="isub">'+esc(ORGNAME())+'. '+(ly==='over'?'Assessed separately, never rolled in (BR-16). ':ly==='org'?'Assessed once for the activity. ':'')+(!isR?'':R.length>1?(HC[a.cons]?'Weakest link across the '+R.length+' required roles (BR-16).':'Each role&rsquo;s finding stands on its own below High.'):'One required role, read directly: '+esc(R[0])+'.')+
+  let h='<div class="rdp"><h4>'+LT[ly]+' &middot; '+a.code+' to '+RD.to+'</h4><div class="isub">'+esc(ORGNAME())+'. '+(ly==='over'?'Assessed separately, never rolled in (BR-16). ':ly==='org'?'Assessed once for the activity. ':'')+(!isR?'':R.length>1?(HC[a.cons]?'Weakest link across the '+R.length+' required roles (BR-16).':'Each role&rsquo;s finding stands on its own below High.'):'One required role, read directly: '+rn(R[0])+'.')+
    ' Every finding starts at Insufficient Evidence; modeled facts never move one (GR-012 v0.2). '+(isR&&R.length>1?'Choose the role to assess. ':'')+'Click + on a dimension to set its Readiness Rating and record the assessment.</div>'+
-   (isR&&R.length>1?'<div class="rdrole">Assess: '+R.map(r=>'<button type="button" class="'+(sel===r?'on':'')+'" onclick="rdRole(\''+r.replace(/'/g,"\\'")+'\')">'+esc(r)+' <span class="small">'+({hold:'holds',cond:'clears with conditions',clear:'clears'})[rdV(rdRollRole(a,RD.cells,r))]+'</span></button>').join('')+'</div>':'')+
-   (ly!=='org'?brBox('BR-16'):'')+'<div style="overflow-x:auto"><table class="rdm"><tr><th>Dimension</th><th>Readiness Rating'+(isR&&R.length>1?' &middot; '+esc(sel):'')+'</th>'+(multi?'<th class="roll">Activity (weakest link)</th>':'')+'</tr>';
+   (isR&&R.length>1?'<div class="rdrole">Assess: '+R.map(r=>'<button type="button" class="'+(sel===r?'on':'')+'" onclick="rdRole(\''+r.replace(/'/g,"\\'")+'\')">'+rn(r)+' <span class="small">'+({hold:'holds',cond:'clears with conditions',clear:'clears'})[rdV(rdRollRole(a,RD.cells,r))]+'</span></button>').join('')+'</div>':'')+
+   (ly!=='org'?brBox('BR-16'):'')+'<div style="overflow-x:auto"><table class="rdm"><tr><th>Dimension</th><th>Readiness Rating'+(isR&&R.length>1?' &middot; '+rn(sel):'')+'</th>'+(multi?'<th class="roll">Activity (weakest link)</th>':'')+'</tr>';
   ({role:['role','shared'],org:['org','shared'],over:[]})[ly].forEach(l=>{h+='<tr><td class="lay" colspan="'+nc+'">'+RD_LAYER[l]+(l==='role'?'':' &middot; once for the activity')+'</td></tr>';
     RD_DIMS.filter(d=>d.l===l).forEach(d=>{const x=rl[d.k],ek=d.k,open=!!RD.exp[ek],has=rdHas(d,sel);
       h+='<tr class="rdr'+(open?' open':'')+'"><td><span class="rdplus" onclick="rdExp(\''+ek+'\')" title="'+(open?'Close':'Open')+' the detailed assessment">'+(open?'&minus;':'+')+'</span><span title="'+esc(d.q)+'">'+esc(d.n)+'</span>'+(d.gate?rdGt:'')+(has?'<span class="rdrec" title="Record started'+(d.l==='role'?' for '+esc(sel):'')+'">recorded</span>':'')+'</td>'+
        (l==='role'?'<td>'+rdChip(c[sel+'|'+d.k]||'ins')+'</td>':'<td>'+rdChip(x.f)+'</td>')+(multi?'<td class="roll">'+(l==='role'?rdChip(x.f):'')+'</td>':'')+'</tr>';
       if(open) h+='<tr class="rdx"><td colspan="'+nc+'">'+rdDetail(a,d)+'</td></tr>';});});
-  if(ly==='over'&&ov&&HC[a.cons]) h+='<tr><td class="lay" colspan="'+nc+'">Governance oversight &middot; assessed separately, never rolled in (BR-16)</td></tr><tr class="rdr'+(RD.exp._over?' open':'')+'"><td><span class="rdplus" onclick="rdExp(\'_over\')">'+(RD.exp._over?'&minus;':'+')+'</span>'+esc(ov)+' <span class="small">('+esc(a.Aroles[0])+' reports to this role) &middot; Manager / Governance-Oversight Readiness</span></td><td>'+rdChip(c['_over|manager']||'ins')+'</td>'+(multi?'<td class="roll"></td>':'')+'</tr>'+
+  if(ly==='over'&&ov&&HC[a.cons]) h+='<tr><td class="lay" colspan="'+nc+'">Governance oversight &middot; assessed separately, never rolled in (BR-16)</td></tr><tr class="rdr'+(RD.exp._over?' open':'')+'"><td><span class="rdplus" onclick="rdExp(\'_over\')">'+(RD.exp._over?'&minus;':'+')+'</span>'+rn(ov)+' <span class="small">('+rnT(a.Aroles[0])+' reports to this role) &middot; Manager / Governance-Oversight Readiness</span></td><td>'+rdChip(c['_over|manager']||'ins')+'</td>'+(multi?'<td class="roll"></td>':'')+'</tr>'+
     (RD.exp._over?'<tr class="rdx"><td colspan="'+nc+'">'+rdDetail(a,RD_DIMS.find(d=>d.k==='manager'),ov)+'</td></tr>':'');
   h+='</table></div>';
   const m=RD.meta;
-  h+='<div class="gh2">Who determines the findings</div><div class="isub">The assessor is not the sole role holder. Sign-off: '+(HC[a.cons]?'a cross-functional review or panel, since this is '+a.cons+' work.':'the Accountable owner, '+esc(a.Aroles[0])+', plus the assessor.')+'</div>'+
+  h+='<div class="gh2">Who determines the findings</div><div class="isub">The assessor is not the sole role holder. Sign-off: '+(HC[a.cons]?'a cross-functional review or panel, since this is '+a.cons+' work.':'the Accountable owner, '+rn(a.Aroles[0])+', plus the assessor.')+'</div>'+
    '<div class="rdf"><input placeholder="Assessed by" value="'+esc(m.by||'')+'" oninput="rdMeta(\'by\',this.value)"><input placeholder="Evidence gathered from" value="'+esc(m.from||'')+'" oninput="rdMeta(\'from\',this.value)"><input placeholder="Signed off by" value="'+esc(m.signed||'')+'" oninput="rdMeta(\'signed\',this.value)"></div>'+
-   (!isR?'':'<div class="gh2">Human Agency (GR-013) &middot; derived'+(R.length>1?' &middot; '+esc(sel):'')+'</div><div class="isub">Derived from Decision Authority, Capability / Skill, Confidence / Decision Fluency, Psychological Safety, Capacity / Workload and Trust / Evidence Quality above. No score.'+(R.length>1?' Written for each role; choose the role above.':'')+'</div>'+
+   (!isR?'':'<div class="gh2">Human Agency (GR-013) &middot; derived'+(R.length>1?' &middot; '+rn(sel):'')+'</div><div class="isub">Derived from Decision Authority, Capability / Skill, Confidence / Decision Fluency, Psychological Safety, Capacity / Workload and Trust / Evidence Quality above. No score.'+(R.length>1?' Written for each role; choose the role above.':'')+'</div>'+
    '<textarea class="rdn" placeholder="Narrative conclusion: can the person actually exercise the judgment and accountability the operating model leaves with them?" oninput="rdAgency(this.value)">'+esc((m.agencyBy||{})[sel]||'')+'</textarea>')+
    '<div class="gact"><button type="button" class="gbtn primary"'+(RD.busy?' disabled':'')+' onclick="rdSave()">Save readiness</button><button type="button" class="gbtn" onclick="rdClose()">Close</button><button type="button" class="gbtn" style="margin-left:auto"'+(RD.busy?' disabled':'')+' onclick="rdResetAsk(true)">Reset readiness</button>'+(RD.msg?'<span class="small" style="margin-left:8px">'+esc(RD.msg)+'</span>':'')+'</div>'+
    (RD.ask?'<div class="rdv hold" style="margin-top:8px">Reset readiness for '+a.code+'? Every rating goes back to Insufficient Evidence and every record, sign-off and narrative is cleared, for every role.'+(rdRec(a)?' The saved version stays in its history.':'')+
@@ -1146,7 +1174,7 @@ function workMain(){
     if(a.proc!==proc&&head){proc=a.proc;h+=procRow(proc);}
     if(head&&!opened['p'+l3Of(a)]) return;
     const pe=pastEls(a), box=infoBox(a);
-    h+='<tr class="wr"><td><div class="ahead"><span class="anm"><span class="code">'+a.code+'</span><span>'+esc(a.name)+(pe.length?' <span class="red" title="An element is past its own ceiling">\u25CF</span>':'')+nBtn(a.code)+'</span></span><span class="aright">'+'<span class="col crole">'+esc(a.Aroles.join(', '))+'</span><span class="col cdp">'+dpTag(a)+'</span><span class="col ccoe"><span class="acons'+((S.wsel[a.code]||{}).t==='coe'?' sel':'')+'" style="color:'+CONSC[a.cons]+'" onclick="wpick(\''+a.code+'\',\'coe\',0)" title="Consequence of Error">'+a.cons+'</span></span></span></div>'+ramp(a,true)+(isOrg()?'<a class="assess abs'+((S.wsel[a.code]||{}).t==='assess'?' sel':'')+'" href="javascript:void 0" onclick="openGrid(\''+a.code+'\')" title="Who leads each work element in this organization">'+(canEdit()?(ABCSTAGE[a.code]?'Reassess':'Assess'):'View')+'</a>':'')+nPanel(a.code)+'</td></tr>';
+    h+='<tr class="wr"><td><div class="ahead"><span class="anm"><span class="code">'+a.code+'</span><span>'+esc(a.name)+(pe.length?' <span class="red" title="An element is past its own ceiling">\u25CF</span>':'')+nBtn(a.code)+'</span></span><span class="aright">'+'<span class="col crole">'+a.Aroles.map(rn).join(', ')+'</span><span class="col cdp">'+dpTag(a)+'</span><span class="col ccoe"><span class="acons'+((S.wsel[a.code]||{}).t==='coe'?' sel':'')+'" style="color:'+CONSC[a.cons]+'" onclick="wpick(\''+a.code+'\',\'coe\',0)" title="Consequence of Error">'+a.cons+'</span></span></span></div>'+ramp(a,true)+(isOrg()?'<a class="assess abs'+((S.wsel[a.code]||{}).t==='assess'?' sel':'')+'" href="javascript:void 0" onclick="openGrid(\''+a.code+'\')" title="Who leads each work element in this organization">'+(canEdit()?(ABCSTAGE[a.code]?'Reassess':'Assess'):'View')+'</a>':'')+nPanel(a.code)+'</td></tr>';
     if(box) h+='<tr class="det"><td colspan="1">'+box+'</td></tr>';
   });
   return h+'</tbody></table></div>';
@@ -1204,9 +1232,9 @@ function dbOpen(code){const p=PROCS.find(x=>x.code===code);if(!p)return;
 {const tip=document.createElement('div');tip.className='db-tip';document.body.appendChild(tip);
  document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('.db-cell,[data-t],[data-d],[data-f]');
   if(!el||!(el.dataset.c||el.dataset.t||el.dataset.d||el.dataset.f)){tip.style.display='none';return;}
-  if(el.dataset.f){const a=ACT[el.dataset.f],F=findAll()[a.code];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>'+esc(a.Aroles.join(', '))+' (Accountable) \u00b7 '+(isOrg()?'Current State '+curLbl(a)+' \u00b7 ':'')+'ceiling '+derivedCeil(a)+' \u00b7 '+a.cons+'<br>'+F.map(k=>FDM[k][1]).join('<br>');tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';return;}
-  if(el.dataset.d){const [w,c,k,pr]=el.dataset.d.split('|'),a=ACT[c],q=ACT[pr];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>Relies on '+esc((WPN[w]||{}).name||w)+(q?' from '+q.code+' at '+stageNowLbl(q):'')+'<br>'+esc(a.Aroles.join(', '))+' (Accountable) · '+stageNowLbl(a)+' · '+a.cons+'<br>'+DDK[k][0];tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';return;}
-  if(el.dataset.c){const a=ACT[el.dataset.c];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>'+(dbWhere()==='cur'?'Current State ':'Ceiling ')+dbSt(a)+' \u00b7 '+HPCT[dbSt(a)]+'% H<br>Consequence of Error '+a.cons+'<br>Accountable '+esc(a.Aroles.join(', '))+'<br>'+DBK[dbKind(a)][0];}
+  if(el.dataset.f){const a=ACT[el.dataset.f],F=findAll()[a.code];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>'+esc(a.Aroles.map(rnT).join(', '))+' (Accountable) \u00b7 '+(isOrg()?'Current State '+curLbl(a)+' \u00b7 ':'')+'ceiling '+derivedCeil(a)+' \u00b7 '+a.cons+'<br>'+F.map(k=>FDM[k][1]).join('<br>');tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';return;}
+  if(el.dataset.d){const [w,c,k,pr]=el.dataset.d.split('|'),a=ACT[c],q=ACT[pr];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>Relies on '+esc((WPN[w]||{}).name||w)+(q?' from '+q.code+' at '+stageNowLbl(q):'')+'<br>'+esc(a.Aroles.map(rnT).join(', '))+' (Accountable) · '+stageNowLbl(a)+' · '+a.cons+'<br>'+DDK[k][0];tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';return;}
+  if(el.dataset.c){const a=ACT[el.dataset.c];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>'+(dbWhere()==='cur'?'Current State ':'Ceiling ')+dbSt(a)+' \u00b7 '+HPCT[dbSt(a)]+'% H<br>Consequence of Error '+a.cons+'<br>Accountable '+esc(a.Aroles.map(rnT).join(', '))+'<br>'+DBK[dbKind(a)][0];}
   else tip.innerHTML=el.dataset.t;
   tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';});}
 
@@ -1225,7 +1253,7 @@ function peopleDash(){
   const DPM=dpAnalysis(),dpn=n=>PA.filter(a=>DPM[a.code].dp&&a.Aroles[0]===n).length;
   const hRole=n=>{const L=PA.filter(a=>a.Aroles.includes(n));return L.length?Math.round(mean(L.map(a=>HPCT[derivedCeil(a)]))):null;};
   let h='<div class="tiles" style="margin-bottom:16px">'+tile(holders.length+' of '+DATA.roles.length,'roles hold an R or A in '+SC.label)+
-    tile(pct(top.reduce((x,r)=>x+cnt[r.name].A,0),N),'of accountability sits with '+top.map(r=>r.name).join(', '))+
+    tile(pct(top.reduce((x,r)=>x+cnt[r.name].A,0),N),'of accountability sits with '+top.map(r=>rn(r.name)).join(', '))+
     tile(hcAway+' of '+hcAll,'High or Critical activities done by a role other than the Accountable one')+tile(PA.filter(a=>!a.R.length||a.R.includes(a.A)).length,'activities where the Accountable role also does the work')+'</div>';
   const leg=pdLegend();
   const groups=DATA.groups;
@@ -1235,7 +1263,7 @@ function peopleDash(){
     const rows=groups.map(([gc,gn])=>{const ps=PROCS.filter(p=>p.g===gc).map(p=>{const L=p.acts.map(x=>ACT[x]).filter(Boolean).filter(a=>S.pchips==='all'||letterOf(a,n));
         if(!L.length)return '';return '<div class="pd-pl"><div class="pd-pn"><span class="code">'+p.code+'</span> '+esc(p.name)+'</div><div class="pd-p">'+L.map(a=>pdChip(a,n,S.penc)).join('')+'</div></div>';}).filter(Boolean);
       return ps.length?'<div class="pd-g"><div class="pd-gh"><span class="code">'+gc+'</span> '+esc(gn)+'</div>'+ps.join('')+'</div>':'';}).join('');
-    return '<div class="pd-role" onclick="pdOpen(\''+esc(n).replace(/'/g,"\\'")+'\')"><div class="pd-rn"><span>'+esc(n)+'</span>'+(hr==null?'':'<span class="h">'+hr+'% H at ceiling</span>')+'</div>'+
+    return '<div class="pd-role" onclick="pdOpen(\''+esc(n).replace(/'/g,"\\'")+'\')"><div class="pd-rn"><span>'+rn(n)+'</span>'+(hr==null?'':'<span class="h">'+hr+'% H at ceiling</span>')+'</div>'+
       '<div class="pd-sub">'+(r.reportsTo?'Reports to '+esc(r.reportsTo):'Top of the role catalog')+' · A '+c.A+' · R '+c.R+' · C '+c.C+' · I '+c.I+' · '+dpn(n)+' control point'+(dpn(n)===1?'':'s')+' anchored</div>'+
       (rows||'<div class="small">No RACI letter '+(SC.all?'in PCF 7.0':'in '+S.wg)+'.</div>')+'</div>';};
   h+='<div class="card"><h3>RACI by role &middot; '+(SC.all?'All process groups':S.wg+' '+esc(DATA.groups.find(g=>g[0]===S.wg)[1]))+'</h3><div class="sub">By process group, process and activity: one square per activity '+(S.pchips==='own'?'where the role holds a letter':'of '+SC.label)+'. The % H is the mean of the role&rsquo;s Accountable activities at their ceilings.</div><div class="db-legend">'+leg+'</div>'+
@@ -1250,7 +1278,7 @@ const PDLIGHT=['#6895C8','#9CBBE0','#CFDDF0','#E3E8F0','#B8873F'];
 function pdBg(a,l,enc){return enc==='stage'?DOT[dbSt(a)]:enc==='cons'?CONSC[a.cons]:enc==='dp'?DBK[dbKind(a)][1]:PDC[l][1];}
 function pdChip(a,n,enc){enc=enc||'raci';const l=letterOf(a,n),v=PDC[l],bg=l?pdBg(a,l,enc):'';
   const fg=!l?'':enc==='raci'?v[2]:PDLIGHT.includes(bg)?'#0D2D4F':'#fff';
-  return '<i class="pd-chip'+(l?'':' n')+'" data-t="'+escA('<span style="opacity:.75">'+a.code+'</span> '+a.name+'<br>'+esc(n)+': '+(l?v[0]+(l==='A'&&!a.R.length?', and does the work':''):'no RACI letter')+'<br>Accountable '+a.Aroles.join(', ')+(a.R.length?' · Responsible '+a.R.join(', '):'')+'<br>'+(enc==='stage'||enc==='dp'?(dbWhere()==='cur'?'Current State ':'Ceiling ')+dbSt(a):'Ceiling '+derivedCeil(a))+' · Consequence of Error '+a.cons+(enc==='dp'?'<br>'+DBK[dbKind(a)][0]:''))+'"'+(l?' style="background:'+bg+';color:'+fg+'"':'')+'>'+l+'</i>';}
+  return '<i class="pd-chip'+(l?'':' n')+'" data-t="'+escA('<span style="opacity:.75">'+a.code+'</span> '+a.name+'<br>'+esc(rnT(n))+': '+(l?v[0]+(l==='A'&&!a.R.length?', and does the work':''):'no RACI letter')+'<br>Accountable '+a.Aroles.map(rnT).join(', ')+(a.R.length?' · Responsible '+a.R.map(rnT).join(', '):'')+'<br>'+(enc==='stage'||enc==='dp'?(dbWhere()==='cur'?'Current State ':'Ceiling ')+dbSt(a):'Ceiling '+derivedCeil(a))+' · Consequence of Error '+a.cons+(enc==='dp'?'<br>'+DBK[dbKind(a)][0]:''))+'"'+(l?' style="background:'+bg+';color:'+fg+'"':'')+'>'+l+'</i>';}
 // The dashboard legend for the chosen coloring; the letter on a square is always the role's RACI letter.
 function pdLegend(){
   if(S.penc==='raci') return Object.entries(PDC).map(([k,v])=>'<span><i class="pd-chip" style="display:inline-block;background:'+v[1]+';color:'+v[2]+'">'+k+'</i>'+v[0]+'</span>').join('')+'<span><i class="pd-chip n" style="display:inline-block"></i>No letter</span>';
@@ -1261,9 +1289,9 @@ function peopleByProc(groups,leg){
     const x=procRaci(p),cat=DATA.roles.map(r=>r.name);
     const rows=x.rows.filter(r=>cat.includes(r.r)&&(S.prows==='all'||r.letter!=='C'&&r.letter!=='I'));
     return '<div class="db-proc" onclick="ppOpen(\''+p.code+'\')"><div class="db-pn"><span><span class="code">'+p.code+'</span> '+esc(p.name)+'</span></div>'+
-      '<div class="pp-own">Owner <b>'+esc(x.owner)+'</b> · '+L.length+' activit'+(L.length===1?'y':'ies')+'</div>'+
+      '<div class="pp-own">Owner <b>'+rn(x.owner)+'</b> · '+L.length+' activit'+(L.length===1?'y':'ies')+'</div>'+
       '<div class="pp-mx">'+
-      rows.map(r=>'<div><div class="rn'+(r.letter==='A'?' own':'')+'" title="'+escA(r.r+' · '+RACI_WORD[r.letter]+' for the process')+'">'+esc(r.r)+'</div><div class="pp-ch">'+L.map(a=>pdChip(a,r.r,S.penc)).join('')+'</div></div>').join('')+'</div></div>';};
+      rows.map(r=>'<div><div class="rn'+(r.letter==='A'?' own':'')+'" title="'+escA(r.r+' · '+RACI_WORD[r.letter]+' for the process')+'">'+rn(r.r)+'</div><div class="pp-ch">'+L.map(a=>pdChip(a,r.r,S.penc)).join('')+'</div></div>').join('')+'</div></div>';};
   return '<div class="card"><h3>RACI by process and activity &middot; '+(groups.length>1?'All process groups':groups[0][0]+' '+esc(groups[0][1]))+'</h3><div class="sub">Each process&rsquo;s RACI broken out by activity: one row per role, one square per activity, the owner first. Click a card to open its activities.</div><div class="db-legend">'+leg+'</div><div class="pp-grid">'+
     groups.map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(card).join('')+'</div>').join('')+'</div></div>';
 }
@@ -1280,9 +1308,9 @@ function peopleActs(){
     PROCS.filter(p=>p.g===gc&&p.acts.length).forEach(p=>{
       const L=p.acts.map(c=>ACT[c]).filter(Boolean),x=procRaci(p),k='pa'+p.code,o=opened[k];
       const rows=x.rows.filter(r=>cat.includes(r.r)&&(S.prows==='all'||r.letter!=='C'&&r.letter!=='I'));
-      h+='<tr class="tier proc r" id="pa-'+p.code.replace(/\./g,'-')+'" onclick="opened[\''+k+'\']=!opened[\''+k+'\'];render()"><td><span class="tg">'+(o?'\u2212':'+')+'</span><span class="code">'+p.code+'</span> '+esc(p.name)+'</td><td class="nw">'+esc(x.owner)+'</td><td class="hide-s" style="text-align:right">'+rows.length+'</td><td class="hide-s" style="text-align:right">'+L.length+'</td></tr>';
-      if(o) h+='<tr class="det"><td colspan="4"><div class="pa-own">Owner <b>'+esc(x.owner)+'</b>, Accountable for '+x.top+' of '+x.n+' activit'+(x.n>1?'ies':'y')+'.'+(x.why?' '+esc(x.why):'')+'</div>'+rows.map(r=>{const held=L.filter(a=>letterOf(a,r.r));
-        return '<div class="pa-role"><div class="pa-rn'+(r.letter==='A'?' own':'')+'">'+esc(r.r)+'<div class="small">'+(r.letter==='A'?'Owner':RACI_WORD[r.letter])+' · '+held.length+' of '+L.length+'</div></div><div class="pa-acts">'+
+      h+='<tr class="tier proc r" id="pa-'+p.code.replace(/\./g,'-')+'" onclick="opened[\''+k+'\']=!opened[\''+k+'\'];render()"><td><span class="tg">'+(o?'\u2212':'+')+'</span><span class="code">'+p.code+'</span> '+esc(p.name)+'</td><td class="nw">'+rn(x.owner)+'</td><td class="hide-s" style="text-align:right">'+rows.length+'</td><td class="hide-s" style="text-align:right">'+L.length+'</td></tr>';
+      if(o) h+='<tr class="det"><td colspan="4"><div class="pa-own">Owner <b>'+rn(x.owner)+'</b>, Accountable for '+x.top+' of '+x.n+' activit'+(x.n>1?'ies':'y')+'.'+(x.why?' '+esc(x.why):'')+'</div>'+rows.map(r=>{const held=L.filter(a=>letterOf(a,r.r));
+        return '<div class="pa-role"><div class="pa-rn'+(r.letter==='A'?' own':'')+'">'+rn(r.r)+'<div class="small">'+(r.letter==='A'?'Owner':RACI_WORD[r.letter])+' · '+held.length+' of '+L.length+'</div></div><div class="pa-acts">'+
           held.map(a=>'<div class="pa-a">'+pdChip(a,r.r)+'<span class="code">'+a.code+'</span><span>'+esc(a.name)+'</span></div>').join('')+'</div></div>';}).join('')+'</td></tr>';
     });
   });
@@ -1352,12 +1380,12 @@ function gdpTable(a,r){const g=GDP[a.code],t=CORK[a.cons],need=gdpNeed(a,r),miss
   const st=g?(g.status==='approved'?'approved':'proposed'):'';
   const row=(n,rq,v,src,off)=>'<tr'+(off?' class="off"':'')+'><td class="f">'+n+'<span class="rq">'+rq+'</span></td><td>'+v+'</td><td class="s'+(src==='missing'?' red':'')+'">'+src+'</td></tr>';
   const R=(ar.R||[]).filter(x=>x!==A0),x=CRUD.crud[a.code]||{C:[],U:[],D:[]};
-  const owner=esc(A0)+', Accountable'+((ar.R||[]).includes(A0)?' and Responsible':'')+(R.length?'; Responsible: '+R.map(esc).join(', '):'')+'. '+(mgr(A0)!==A0?'Reports to '+esc(mgr(A0))+'.':'Top of the role catalog.');
+  const owner=rn(A0)+', Accountable'+((ar.R||[]).includes(A0)?' and Responsible':'')+(R.length?'; Responsible: '+R.map(rn).join(', '):'')+'. '+(mgr(A0)!==A0?'Reports to '+rn(mgr(A0))+'.':'Top of the role catalog.');
   const dec=r.el+(WORKED[a.code]&&WORKED[a.code].obj&&WORKED[a.code].obj[r.el]?': '+esc(WORKED[a.code].obj[r.el]):'')+'.';
   const ids=[...new Set(x.C.concat(x.U,x.D||[]))];
   const wp=ids.length?ids.map(i=>esc(WPN[i]?WPN[i].name:i)+' <span class="code">'+i+'</span> ('+['C','U','D'].filter(k=>(x[k]||[]).includes(i)).map(k=>OPN[k]).join(', ')+')').join('<br>')+(r.groups.length?'<div class="sm">The control points on each are listed below.</div>':''):'<span class="red">Creates, updates or deletes no work product in the catalog yet.</span>';
   const W=(k,v)=>v?[v,st]:need.includes(k)?['<span class="red">Not written yet.</span>','missing']:['&mdash;',''];
-  const escV=g&&(g.esc||[]).length?'<ul>'+g.esc.map(e=>'<li>'+esc(e[0])+' &rarr; '+esc(e[1])+(e[2]?', with '+esc(e[2]):'')+'</li>').join('')+'</ul>'+(g.escNote?'<div class="sm">'+esc(g.escNote)+'</div>':''):'';
+  const escV=g&&(g.esc||[]).length?'<ul>'+g.esc.map(e=>'<li>'+esc(e[0])+' &rarr; '+rn(e[1])+(e[2]?', with '+rn(e[2]):'')+'</li>').join('')+'</ul>'+(g.escNote?'<div class="sm">'+esc(g.escNote)+'</div>':''):'';
   const revAuto=['Reviewed when an exception comes up.','Reviewed periodically.'][t];
   let h='<h5 style="margin:10px 0 2px">Governed Decision Point record</h5><div class="isub" style="margin-bottom:2px">'+
     (g?(st==='approved'?'Approved '+gdpDate(g.date):'Proposed '+gdpDate(g.date)+', for Tim and GiGi to review')+'. ':'')+
@@ -1402,7 +1430,7 @@ const wpName=w=>'<b>'+esc(WPN[w].name)+'</b> <span class="code">'+w+'</span>';
 const OPN={C:'creates',U:'updates',D:'deletes'};
 function dpBox(a){const m=dpAnalysis(),r=m[a.code],at=isOrg()?'at '+esc(ORGNAME())+'’s Current State ('+dpStage(a)+')':'at its ceiling ('+dpStage(a)+')';
   const ops=o=>o.split('').map(k=>OPN[k]).join(', ');
-  let h='<div class="ibox">'+X(a)+'<h4>'+(r.dp?cpName(a):r.feeds.length?'Control Point':'Named control needed')+'</h4><div class="isub">Human Accountability Anchor: <b>'+esc(a.Aroles[0])+'</b>. ';
+  let h='<div class="ibox">'+X(a)+'<h4>'+(r.dp?cpName(a):r.feeds.length?'Control Point':'Named control needed')+'</h4><div class="isub">Human Accountability Anchor: <b>'+rn(a.Aroles[0])+'</b>. ';
   if(r.dp) h+=r.el+' is '+r.lead+' '+at+(r.lead==='AI-led'?': AI leads it, and a person decides each flagged instance, so the record also names the trigger condition':'')+(r.el==='Verify'?'; the activity has no Decide element, so Verify is its control element and this is a verification point':'')+'. Its Governed Decision Point record carries, for a '+a.cons+' Consequence of Error: '+DPGOV[a.cons]+'.';
   else if(r.feeds.length) h+='No person holds '+(r.el||'Decide or Verify')+' '+at+', so its work is decided or verified at the control points on its work products, below. The anchor stays answerable for the activity itself.';
   else h+='<span class="red">No person holds '+(r.el||'Decide or Verify')+' '+at+', and '+(r.groups.length?'no activity that creates, updates or deletes its work products is a control point':'it creates, updates or deletes no work product in the catalog yet')+'.</span> With no person in the instance, it needs a named control, such as sampled review or outcome monitoring (GR-054). The anchor stays answerable and owns the control.';
@@ -1501,9 +1529,9 @@ function ddLoad(A,where){let h='';
   const rl={};A.forEach(x=>{x.pts.forEach(q=>{const r=ACT[q.c].A;(rl[r]=rl[r]||{vp:0,ho:0}).vp++});x.ho.forEach(q=>{const r=ACT[q.c].A;(rl[r]=rl[r]||{vp:0,ho:0}).ho++});});
   const roles=Object.entries(rl).sort((a,b)=>(b[1].vp+b[1].ho)-(a[1].vp+a[1].ho)),mx=Math.max(1,...roles.map(([n,v])=>v.vp+v.ho));
   h+='<div class="card"><h3>Where the checking lands</h3><div class="sub">Checked and unchecked inputs by the Accountable role of the activity that relies on the work, '+where+'.</div><div class="db-legend"><span><i class="db-sw" style="background:'+DDK.vp[1]+'"></i>Checked inputs</span><span><i class="db-sw" style="background:'+DDK.ho[1]+'"></i>Unchecked inputs</span></div><div class="dd-load">'+
-    (roles.length?roles.map(([n,v])=>'<div class="row"><div>'+esc(n)+'</div><div class="db-bar" style="width:'+Math.max(2,Math.round(100*(v.vp+v.ho)/mx))+'%">'+
-      (v.vp?'<div data-t="'+esc(n)+'<br>'+v.vp+' checked input'+(v.vp>1?'s':'')+'" style="flex:'+v.vp+';background:'+DDK.vp[1]+';color:#fff">'+(v.vp>1?v.vp:'')+'</div>':'')+
-      (v.ho?'<div data-t="'+esc(n)+'<br>'+v.ho+' unchecked input'+(v.ho>1?'s':'')+'" style="flex:'+v.ho+';background:'+DDK.ho[1]+';color:#fff">'+(v.ho>1?v.ho:'')+'</div>':'')+
+    (roles.length?roles.map(([n,v])=>'<div class="row"><div>'+rn(n)+'</div><div class="db-bar" style="width:'+Math.max(2,Math.round(100*(v.vp+v.ho)/mx))+'%">'+
+      (v.vp?'<div data-t="'+esc(rnT(n))+'<br>'+v.vp+' checked input'+(v.vp>1?'s':'')+'" style="flex:'+v.vp+';background:'+DDK.vp[1]+';color:#fff">'+(v.vp>1?v.vp:'')+'</div>':'')+
+      (v.ho?'<div data-t="'+esc(rnT(n))+'<br>'+v.ho+' unchecked input'+(v.ho>1?'s':'')+'" style="flex:'+v.ho+';background:'+DDK.ho[1]+';color:#fff">'+(v.ho>1?v.ho:'')+'</div>':'')+
       '</div><div class="h">'+v.vp+' · '+v.ho+'</div></div>').join(''):'<div class="small">No checking at this stage.</div>')+'</div></div>';
   return h;
 }
@@ -1732,7 +1760,7 @@ function rdyMain(){const org=isOrg(),A=DATA.acts,K=RDYK[rEnc()],G={};A.forEach(a
   if(org&&rEnc()!=='gdp'){const why={};A.forEach(a=>(G[a.code].why||[]).forEach(w=>{const n=w.replace(/: .*$/,'');(why[n]=why[n]||{not:0,ins:0,n:0}).n++;why[n][/Not (met|Ready)$/.test(w)?'not':'ins']++;}));
     const R=Object.entries(why).sort((x,y)=>y[1].n-x[1].n),mx=R.length?R[0][1].n:1;
     h+='<div class="card"><h3>What&rsquo;s holding the work</h3><div class="sub">Across the assessed next steps: each check or readiness dimension, by how many steps it holds. Red is Not met or Not Ready; gray is Insufficient Evidence.</div>'+
-     (R.length?'<div class="db-bars">'+R.map(([n,c])=>'<div class="row"><div>'+esc(n)+'</div><div class="db-bar" style="width:'+Math.max(8,Math.round(100*c.n/mx))+'%">'+(c.not?'<div style="flex:'+c.not+';background:#DC2626;color:#fff" data-t="'+esc(n)+'<br>'+c.not+' Not met or Not Ready">'+c.not+'</div>':'')+(c.ins?'<div style="flex:'+c.ins+';background:#9CA3AF;color:#fff" data-t="'+esc(n)+'<br>'+c.ins+' Insufficient Evidence">'+c.ins+'</div>':'')+'</div><div class="h">'+c.n+' step'+(c.n>1?'s':'')+'</div></div>').join('')+'</div>':
+     (R.length?'<div class="db-bars">'+R.map(([n,c])=>'<div class="row"><div>'+rn(n)+'</div><div class="db-bar" style="width:'+Math.max(8,Math.round(100*c.n/mx))+'%">'+(c.not?'<div style="flex:'+c.not+';background:#DC2626;color:#fff" data-t="'+esc(rnT(n))+'<br>'+c.not+' Not met or Not Ready">'+c.not+'</div>':'')+(c.ins?'<div style="flex:'+c.ins+';background:#9CA3AF;color:#fff" data-t="'+esc(rnT(n))+'<br>'+c.ins+' Insufficient Evidence">'+c.ins+'</div>':'')+'</div><div class="h">'+c.n+' step'+(c.n>1?'s':'')+'</div></div>').join('')+'</div>':
       '<p class="small" style="margin-top:8px">Nothing assessed holds a step yet. Assess a gate from a dashed square to start.</p>')+'</div>';}
   return h;}
 // A square opens the Work view at that process with the activity's next-step gate (or its control point) selected.
@@ -1778,7 +1806,7 @@ function xrExtra(){
     return {code:a.code,cells:[pastEls(a).map(e=>'<b>'+e+'</b>: '+g[e][0]+' <span class="xr-arrow">&rarr;</span> at most '+cp[e][0]).join('<br>'),
       pastEls(a).map(e=>esc(fac(cp,e))||'<span class="xr-sub">control element</span>').join('<br>'),cons(a)]};});
   const no=dpSummary().no;
-  const noRows=no.map(a=>({code:a.code,cells:[esc(a.Aroles[0]),(()=>{const x=CRUD.crud[a.code]||{C:[],U:[],D:[]},ids=[...new Set(x.C.concat(x.U,x.D||[]))];return ids.map(i=>esc(WPN[i]?WPN[i].name:i)+' <span class="xr-code">'+i+'</span>').join('<br>')})()||'<span class="xr-sub">creates, updates or deletes no work product</span>',cons(a)]}));
+  const noRows=no.map(a=>({code:a.code,cells:[rn(a.Aroles[0]),(()=>{const x=CRUD.crud[a.code]||{C:[],U:[],D:[]},ids=[...new Set(x.C.concat(x.U,x.D||[]))];return ids.map(i=>esc(WPN[i]?WPN[i].name:i)+' <span class="xr-code">'+i+'</span>').join('<br>')})()||'<span class="xr-sub">creates, updates or deletes no work product</span>',cons(a)]}));
   return [
     {label:'Element past its ceiling',title:'Element past its own ceiling',def:'The activity is within its Progression Ceiling, but an element is led further toward AI than its own ceiling allows (GR-058). The element is what its ceiling factor protects, so this needs a decision even though the activity passes.',head:['Activity','Element: assessed &rarr; element ceiling','Ceiling factor','CoE'],rows:peRows},
     {label:'Named control needed',title:'Named control needed',def:'No person decides or verifies the activity, and no control point creates, updates or deletes the work products it touches (GR-021). Its Human Accountability Anchor names the control that stands in for a control point (GR-054).',head:['Activity','Human Accountability Anchor','Work products it creates, updates or deletes','CoE'],rows:noRows}];
@@ -1805,11 +1833,161 @@ function nPanel(code){return typeof safeId==='function'?'<div onclick="event.sto
     for(const r of rules) if(r.selectorText&&/notes-|note-|react-|seed-|xr-|org-chip/.test(r.selectorText)) css+=r.cssText+'\n';}
   const cs=P.getComputedStyle(P.document.documentElement),vars=['--navy','--navy-d','--gray','--lgray','--border','--dark'].map(v=>v+':'+cs.getPropertyValue(v)).join(';');
   const st=document.createElement('style');st.id='parent-css';st.textContent=':root{'+vars+'}\n'+css+'.xr-host .xr-wrap{padding:16px 18px 20px}';document.head.appendChild(st);})();
-function render(){DPC=null;
+// ── Who holds the work: the organization's role map (GR-022 reality test; Tim, Dec 5, 2026) ──────────────────────
+// Built from docs/wip/role_mapping_sketch.html. The organization walks its work in process and activity order and,
+// for every catalog role in each activity's Accountable, Responsible and Consulted, types the job title that holds it
+// there, or marks that nobody does. Answers are saved with the organization (Worker: /org-api/role-map), one copy for
+// everyone; the catalog stays shared and untouched. Step 1 is the walk (People → Who holds the work); step 2 shows the
+// organization's titles wherever a catalog role appears, with the catalog role on hover. Step 3 (different holders and
+// Unknown roles in the Readiness Gate, decision point records and Findings) waits for GiGi's review.
+const RM_NONE='~none',RM_LET=['A','R','C'],RM_LETN={A:'Accountable',R:'Responsible',C:'Consulted'};
+let RMD=null;                                           // derived role map, rebuilt on each render or save
+const RMW={cur:null,pick:new Set(),repl:null,newt:'',ask:null,msg:''};
+const rmAns=()=>isOrg()?(P.ORG_ROLEMAP||{}):{};
+const rmWho=()=>{try{return P.OrgContext.reviewer()}catch(e){return null}};
+// The slots to answer: every catalog role in the RACI's A, R and C for each activity (roles outside the catalog, marked *, are left out).
+const RM_SLOTS=Object.fromEntries(DATA.acts.map(a=>{const r=RACI_ACT[a.code]||{};return [a.code,RM_LET.flatMap(l=>[].concat(r[l]||[]).filter(x=>x&&!/\*$/.test(x)).map(x=>[l,x]))];}));
+const rmKeys=code=>(RM_SLOTS[code]||[]).map(([l,x])=>code+'|'+l+'|'+x);
+const rmProcs=()=>PROCS.filter(p=>p.acts.length);
+const rmProcKeys=p=>p.acts.flatMap(rmKeys);
+const rmAnswered=k=>!!rmAns()[k];
+function rmFirstOpen(){const p=rmProcs().find(p=>rmProcKeys(p).some(k=>!rmAnswered(k)));return p&&p.code;}
+// What the answers say: for each catalog role, the titles holding it and how often. A title is mapped to a role when it
+// holds it in at least a quarter of the role's answered activities; a role's usual titles count once it has three answers.
+function rmDerive(){if(RMD)return RMD;const A=rmAns(),per={};
+  Object.entries(A).forEach(([k,t])=>{if(!t)return;const role=k.split('|')[2];const v=per[role]=per[role]||{n:0,none:0,t:{}};v.n++;if(t===RM_NONE)v.none++;else v.t[t]=(v.t[t]||0)+1;});
+  const map={},usual={};Object.entries(per).forEach(([role,v])=>{const named=v.n-v.none;map[role]=Object.entries(v.t).filter(([t,n])=>named&&n/named>=.25).sort((a,b)=>b[1]-a[1]).map(([t])=>t);usual[role]=named>=3?map[role]:null;});
+  const byT={};Object.entries(map).forEach(([role,ts])=>ts.forEach(t=>(byT[t]=byT[t]||[]).push(role)));
+  const titles=[...new Set(Object.values(A).filter(t=>t&&t!==RM_NONE))].sort((a,b)=>a.localeCompare(b));
+  return RMD={per,map,usual,byT,titles};}
+const rmIsDiff=(D,k)=>{const t=rmAns()[k],role=k.split('|')[2];return t&&t!==RM_NONE&&D.usual[role]&&!D.usual[role].includes(t);};
+
+// Step 2, the display function: an organization's titles wherever a catalog role appears. rn() gives HTML (hover for
+// the catalog role); rnT() plain text, for hover notes. Roles outside the catalog (marked *) and roles not yet answered
+// show as they are; a role answered "nobody here" everywhere shows the catalog role, marked.
+function rmTitles(role){if(!isOrg()||!role)return null;const v=rmDerive().per[role];if(!v)return null;if(v.n===v.none)return RM_NONE;const t=rmDerive().map[role];return t&&t.length?t:null;}
+function rnT(role){const t=rmTitles(role);return t===RM_NONE?role+' (nobody here)':t?t.join(' / '):role;}
+function rn(role){const t=rmTitles(role);
+  if(t===RM_NONE)return '<span class="rmt" title="Catalog role: '+esc(role)+'. '+esc(ORGNAME())+' answered that nobody there does it.">'+esc(role)+' <span class="rmu">nobody here</span></span>';
+  return t?'<span class="rmt" title="Catalog role: '+esc(role)+'">'+esc(t.join(' / '))+'</span>':esc(role);}
+// Until an organization has any answers, every view says where to start.
+function rmBanner(){if(!isOrg()||Object.keys(rmAns()).length||S.view==='people'&&S.pmode==='walk')return '';
+  return '<div class="rmban">Start by mapping who holds the work at '+esc(ORGNAME())+': the job title that holds each catalog role, activity by activity. Until then every view shows the catalog roles. <button type="button" onclick="rmStart()">Walk the work</button></div>';}
+function rmStart(){try{P.setView('people')}catch(e){S.view='people'}S.pmode='walk';render();}
+
+// Titles that look like the same title typed differently: same letters once case and punctuation are ignored,
+// matching initials ("TA Partner" / "Talent Acquisition Partner"), or one or two typing slips apart.
+const rmNorm=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(sr|snr)\b/g,'senior').replace(/\b(mgr)\b/g,'manager').replace(/\s+/g,' ').trim();
+function rmLev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t;}}return d[b.length];}
+function rmAlike(a,b){const x=rmNorm(a),y=rmNorm(b);if(x===y)return true;
+  const abbr=(p,q)=>{const pw=p.split(/\s+/),qw=q.split(/\s+/);return pw.some(w=>/^[A-Z]{2,4}$/.test(w))&&pw.flatMap(w=>/^[A-Z]{2,4}$/.test(w)?w.toLowerCase().split(''):[w.toLowerCase()[0]]).join('')===qw.map(w=>w.toLowerCase()[0]).join('');};
+  if(abbr(a,b)||abbr(b,a))return true;return Math.max(x.length,y.length)>=6&&rmLev(x,y)<=2;}
+function rmDups(titles){const out=[];for(let i=0;i<titles.length;i++)for(let j=i+1;j<titles.length;j++)if(rmAlike(titles[i],titles[j]))out.push([titles[i],titles[j]]);return out;}
+
+// Saving: each change is saved as it is made; the reply is the organization's whole role map.
+async function rmSave(set,replace){RMW.msg='Saving…';rmStatus();
+  try{const j=await P.OrgContext.saveRoleMap({org:P.ACTIVE_ORG.id,set,replace:!!replace});P.ORG_ROLEMAP=j.answers||{};P.ORG_ROLEMAP_AT={by:j.savedBy,at:j.savedAt};RMW.msg='';}
+  catch(e){RMW.msg='Not saved: '+(e&&e.message||'could not reach the site')+'.';}
+  RMD=null;rmStatus();}
+function rmStatus(){const el=document.getElementById('rmSave');if(!el)return;const at=P.ORG_ROLEMAP_AT;
+  el.innerHTML=RMW.msg?'<span style="color:'+(/^Not saved/.test(RMW.msg)?'var(--red)':'var(--lgray)')+'">'+esc(RMW.msg)+'</span>':
+    rmWho()?'Saved with '+esc(ORGNAME())+(at&&at.at?' &middot; last change by '+esc(at.by)+' at '+new Date(at.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'<span style="color:var(--amber)">Read only: sign in to the site as Tim or GiGi to answer.</span>';}
+async function rmSet(k,v){v=(v||'').trim().replace(/\s+/g,' ');const A=P.ORG_ROLEMAP=Object.assign({},rmAns());if(v)A[k]=v;else delete A[k];RMD=null;rmRefresh();await rmSave({[k]:v});rmRefresh();}
+async function rmNone(k,on){const A=P.ORG_ROLEMAP=Object.assign({},rmAns());if(on)A[k]=RM_NONE;else delete A[k];RMD=null;render();await rmSave({[k]:on?RM_NONE:''});render();}
+function rmGo(code){RMW.cur=code;render();try{const fr=window.frameElement;if(fr)P.scrollTo({top:fr.getBoundingClientRect().top+P.scrollY-10});else window.scrollTo({top:0});}catch(e){}}
+function rmResume(){rmGo(rmFirstOpen()||rmProcs()[0].code);}
+function rmTog(t,on){if(on)RMW.pick.add(t);else RMW.pick.delete(t);RMW.repl=null;rmRefresh();}
+function rmAskReplace(){const v=(RMW.newt||'').trim().replace(/\s+/g,' ');if(!v||!RMW.pick.size)return;RMW.repl={to:v,n:Object.values(rmAns()).filter(t=>RMW.pick.has(t)).length};rmRefresh();}
+async function rmDoReplace(){const set={};Object.entries(rmAns()).forEach(([k,t])=>{if(RMW.pick.has(t))set[k]=RMW.repl.to;});RMW.pick=new Set();RMW.repl=null;RMW.newt='';await rmSave(set);render();}
+async function rmMerge(keep,drop){const set={};Object.entries(rmAns()).forEach(([k,t])=>{if(t===drop)set[k]=keep;});await rmSave(set);render();}
+async function rmClear(){RMW.ask=null;await rmSave({},true);RMW.cur=rmProcs()[0].code;render();}
+// The worked example (test organizations only): made-up titles, one per catalog role (alternating where two titles
+// share one), with the Talent Acquisition Partner, not the manager, making the final call on 7.2.3.4.
+const RM_EX={'CHRO':['Chief People Officer'],'SVP Talent Management':['VP, Human Resources'],'VP People & Culture':['VP, Human Resources'],'Director of HR Ops':['HR Operations Director'],
+  'HRBP Manager':['Senior HR Business Partner','HR Business Partner'],'HR Generalist':['HR Generalist'],'Director of TA':['Talent Acquisition Manager'],'Recruiter':['Talent Acquisition Partner'],
+  'Compensation & Benefits Manager':['Total Rewards Manager'],'Compensation Analyst':['Total Rewards Manager'],'HRIS Analyst':['HRIS Specialist'],'Director of L&D':['Learning & Development Manager'],
+  'L&D Specialist':['Learning & Development Manager'],'Onboarding Coordinator':[RM_NONE]};
+async function rmExample(){RMW.ask=null;const set={};DATA.acts.forEach((a,i)=>rmKeys(a.code).forEach(k=>{const ts=RM_EX[k.split('|')[2]];if(ts)set[k]=ts[i%ts.length];}));
+  const k='7.2.3.4|A|Director of TA';if(k in set)set[k]='Talent Acquisition Partner';await rmSave(set,true);RMW.cur='7.2.3';render();}
+
+function rmSide(){
+  if(!isOrg())return '<h5>Reading it</h5><p>The Reference Model uses the catalog roles as they are. An organization walks its own work here: for every catalog role on every activity, the job title that holds it there, or that nobody does. Choose an organization to walk its work.</p>';
+  const D=rmDerive(),all=DATA.acts.flatMap(a=>rmKeys(a.code)),done=all.filter(rmAnswered).length,test=P.ACTIVE_ORG&&P.ACTIVE_ORG.test;
+  if(!RMW.cur||!rmProcs().some(p=>p.code===RMW.cur))RMW.cur=rmFirstOpen()||rmProcs()[0].code;
+  return '<h5>Progress</h5><div id="rmProg">'+rmProgHtml(all,done)+'</div>'+
+   '<div class="stack" style="margin:8px 0 4px"><button class="on" onclick="rmResume()">Continue where you left off</button></div>'+
+   '<h5>Processes</h5><div class="rm-plist" id="rmPlist">'+rmPlistHtml()+'</div><div class="small" id="rmSave" style="margin-top:6px"></div>'+
+   (test?'<h5>Try it</h5><p>The answers are saved with '+esc(ORGNAME())+' on the site, one copy for everyone. Load the worked example to see a finished walk (made-up titles, one different holder on 7.2.3.4).</p><div class="stack"><button onclick="RMW.ask=\'ex\';render()">Load the worked example</button><button onclick="RMW.ask=\'clear\';render()">Clear all answers</button></div>'+
+     (RMW.ask?'<div class="rm-warn">'+(RMW.ask==='ex'?'This replaces every answer saved for '+esc(ORGNAME())+' with the worked example.':'This clears every answer saved for '+esc(ORGNAME())+'.')+'</div><div class="stack"><button class="on" onclick="'+(RMW.ask==='ex'?'rmExample()':'rmClear()')+'">Yes, '+(RMW.ask==='ex'?'load it':'clear them')+'</button><button onclick="RMW.ask=null;render()">Cancel</button></div>':''):'')+
+   '<h5>How the role map reads the answers</h5><ul class="rm-ul">'+
+    '<li>A title maps to a catalog role when it holds that role in at least a quarter of the role&rsquo;s answered activities.</li>'+
+    '<li><span class="mt one">One-to-one</span> <span class="mt many">Many-to-one</span> <span class="mt split">Split</span> follow from the answers; <span class="mt theirs">Theirs only</span> is a title never given a catalog role.</li>'+
+    '<li><span class="mt unk">Unknown</span> a catalog role answered &ldquo;nobody here&rdquo; everywhere.</li>'+
+    '<li><span class="mt diff">Different holder</span> a role held by someone other than its usual title, once the role has at least three answers.</li></ul>'+
+   '<p>Once a role is mapped, every view shows '+esc(ORGNAME())+'&rsquo;s title in its place; hover a title for the catalog role behind it.</p>';}
+function rmProgHtml(all,done){return '<div class="small"><b>'+done+'</b> of '+all.length+' roles answered across '+DATA.acts.length+' activities</div><div class="rm-bar"><i style="width:'+Math.round(100*done/all.length)+'%"></i></div>';}
+function rmPlistHtml(){return DATA.groups.map(([gc,gn])=>'<div class="g">'+gc+' '+esc(gn)+'</div>'+rmProcs().filter(p=>p.g===gc).map(p=>{const ks=rmProcKeys(p),n=ks.filter(rmAnswered).length;
+  return '<div class="p'+(p.code===RMW.cur?' on':'')+'" onclick="rmGo(\''+p.code+'\')"><span class="code">'+p.code+'</span><span>'+esc(p.name)+'</span><span class="n'+(n===ks.length?' done':'')+'">'+(n===ks.length?'✓ ':'')+n+'/'+ks.length+'</span></div>';}).join('')).join('');}
+function rmStatusHtml(D,k){const t=rmAns()[k],role=k.split('|')[2];
+  if(!t)return '<span class="mt unk">Open</span>';
+  if(t===RM_NONE)return '<span class="mt unk">Nobody here</span>';
+  if(rmIsDiff(D,k))return '<span class="mt diff">Different holder</span> '+esc(role)+' is usually '+esc(D.usual[role].join(', '))+' here';
+  return '';}
+function rmMain(){
+  if(!isOrg())return '<div class="card"><h3>Who holds the work</h3><div class="sub">The Reference Model uses the catalog roles as they are, so there is nothing to map here.</div><p style="font-size:13px;line-height:1.6">Each organization walks its own work, process by process and activity by activity: for every catalog role the RACI names as Accountable, Responsible or Consulted, it types the job title that holds that role there, or marks that nobody does. Its titles then show wherever a catalog role appears. Choose an organization to walk its work.</p></div>';
+  const D=rmDerive(),P0=rmProcs().find(p=>p.code===RMW.cur)||rmProcs()[0],i=rmProcs().indexOf(P0),nx=rmProcs()[i+1],who=rmWho(),A=rmAns();
+  let h='<div class="card"><h3>Walk the work: '+P0.code+' '+esc(P0.name)+'</h3><div class="sub">For each role on each activity, type the title that holds it at '+esc(ORGNAME())+'. Titles already entered are offered as you type. Each answer is saved as you leave its box.</div>';
+  P0.acts.forEach(c=>{const a=ACT[c],SL=RM_SLOTS[c]||[];
+    h+='<div class="rm-act"><span class="code">'+c+'</span> '+esc(a.name)+' <span class="small">&middot; '+esc(a.cons)+'</span></div>';
+    if(!SL.length){h+='<div class="small">No catalog roles in this activity&rsquo;s RACI.</div>';return;}
+    h+='<table class="t rmtab rm-t"><colgroup><col style="width:105px"><col style="width:210px"><col style="width:330px"><col></colgroup><tr><th>RACI</th><th>Catalog role</th><th>Title that holds it here</th><th></th></tr>'+
+      SL.map(([l,x])=>{const k=c+'|'+l+'|'+x,t=A[k],none=t===RM_NONE;
+        return '<tr><td>'+RM_LETN[l]+'</td><td>'+esc(x)+'</td><td><div class="rm-in"><input list="rmTitles" data-k="'+esc(k)+'" class="'+(t?'':'open')+'" value="'+(none?'':esc(t||''))+'"'+(none?' disabled placeholder="Nobody here does this"':' placeholder="Type their title"')+(who?'':' readonly')+' onchange="rmSet(this.dataset.k,this.value)"><label class="nb"><input type="checkbox" data-k="'+esc(k)+'"'+(none?' checked':'')+(who?'':' disabled')+' onchange="rmNone(this.dataset.k,this.checked)">Nobody here</label></div></td><td class="small" data-st="'+esc(k)+'">'+rmStatusHtml(D,k)+'</td></tr>';}).join('')+'</table>';});
+  h+='<div class="rm-next"><span class="small">'+rmProcKeys(P0).filter(rmAnswered).length+' of '+rmProcKeys(P0).length+' roles answered in '+P0.code+'</span>'+(nx?'<button type="button" class="rm-btn pri" onclick="rmGo(\''+nx.code+'\')">Next: '+nx.code+' '+esc(nx.name)+' &rarr;</button>':'<span class="small">Last process in 7.0</span>')+'</div></div>';
+  h+='<div class="card" id="rmDups" style="display:none"></div><div class="card" id="rmMap"></div><div class="card" id="rmDiffs"></div><datalist id="rmTitles"></datalist>';
+  setTimeout(()=>{rmRefresh(D);rmStatus();},0);
+  return h;}
+// After an answer: update the side panel, the row statuses and the three result cards, without rebuilding the inputs.
+function rmRefresh(D){if(!document.getElementById('rmMap'))return;D=D||rmDerive();const A=rmAns(),who=rmWho();
+  const all=DATA.acts.flatMap(a=>rmKeys(a.code));const pg=document.getElementById('rmProg');if(pg)pg.innerHTML=rmProgHtml(all,all.filter(rmAnswered).length);
+  const pl=document.getElementById('rmPlist');if(pl){const st=pl.scrollTop;pl.innerHTML=rmPlistHtml();pl.scrollTop=st;const on=pl.querySelector('.p.on');if(on&&(on.offsetTop<pl.scrollTop||on.offsetTop>pl.scrollTop+pl.clientHeight-30))pl.scrollTop=on.offsetTop-60;}
+  document.getElementById('rmTitles').innerHTML=D.titles.map(t=>'<option value="'+esc(t)+'">').join('');
+  [...RMW.pick].forEach(t=>{if(!D.titles.includes(t))RMW.pick.delete(t);});
+  document.querySelectorAll('.rm-t input[list]').forEach(el=>{const k=el.dataset.k;el.classList.toggle('open',!A[k]);});
+  document.querySelectorAll('[data-st]').forEach(el=>{el.innerHTML=rmStatusHtml(D,el.dataset.st);});
+  const enc=t=>'decodeURIComponent(\''+encodeURIComponent(t).replace(/'/g,'%27')+'\')';
+  const dp=rmDups(D.titles),dc=document.getElementById('rmDups');dc.style.display=dp.length?'':'none';
+  if(dp.length)dc.innerHTML='<h3>Possible duplicates</h3><div class="sub">These look like the same title typed differently. Merge them if they are, so the role map counts them once; leave them if they are different jobs.</div><table class="t rmtab">'+dp.map(([a,b])=>'<tr><td><b>'+esc(a)+'</b> and <b>'+esc(b)+'</b></td><td style="text-align:right;white-space:nowrap"><button type="button" class="rm-btn"'+(who?'':' disabled')+' onclick="rmMerge('+enc(a)+','+enc(b)+')">Keep &ldquo;'+esc(a)+'&rdquo;</button> <button type="button" class="rm-btn"'+(who?'':' disabled')+' onclick="rmMerge('+enc(b)+','+enc(a)+')">Keep &ldquo;'+esc(b)+'&rdquo;</button></td></tr>').join('')+'</table>';
+  const mt=t=>{const rs=D.byT[t]||[];if(!rs.length)return 'theirs';if(rs.length>1)return 'split';return D.map[rs[0]].length>1?'many':'one';},MTL={one:'One-to-one',many:'Many-to-one',split:'Split',theirs:'Theirs only'};
+  const roles=[...new Set(Object.values(RM_SLOTS).flat().map(s=>s[1]))].sort(),unk=roles.filter(r=>D.per[r]&&D.per[r].n===D.per[r].none),notYet=roles.filter(r=>!D.per[r]);
+  const pk=RMW.pick.size;
+  document.getElementById('rmMap').innerHTML='<h3>The role map it builds</h3><div class="sub">From every answer so far, across all of 7.0. The figure is how many of the role&rsquo;s answered activities the title holds. To <b>rename a title</b>, tick it and give the new title; to <b>combine titles into one</b>, tick them all and give the one title. Every answer holding them changes.</div>'+
+    (D.titles.length?'<div class="rm-in" style="margin:2px 0 10px;flex-wrap:wrap"><span class="small" style="white-space:nowrap">'+(pk>1?'<b>Combine titles into one</b> ('+pk+' ticked):':pk?'<b>Rename a title</b> to:':'<b>Rename a title</b> or <b>combine titles into one</b>: tick the titles first, then give the new title')+'</span><input id="rmNew" list="rmTitles" placeholder="New title" style="max-width:280px" oninput="RMW.newt=this.value"'+(who?'':' disabled')+' value="'+esc(RMW.newt)+'"><button type="button" class="rm-btn"'+(who&&pk?'':' disabled')+' onclick="rmAskReplace()">'+(pk>1?'Combine':'Rename')+'</button></div>'+
+      (RMW.repl?'<div class="rm-warn">'+RMW.repl.n+' saved answer'+(RMW.repl.n===1?'':'s')+' held by '+[...RMW.pick].map(t=>'&ldquo;'+esc(t)+'&rdquo;').join(', ')+' will change to &ldquo;'+esc(RMW.repl.to)+'&rdquo;. <button type="button" class="rm-btn pri" onclick="rmDoReplace()">Yes, '+(pk>1?'combine':'rename')+'</button> <button type="button" class="rm-btn" onclick="RMW.repl=null;rmRefresh()">Cancel</button></div>':''):'')+
+    (D.titles.length||unk.length?'<table class="t rmtab"><tr><th style="width:28px"></th><th>Their title</th><th>Catalog role</th><th>Match</th></tr>'+D.titles.map(t=>{const rs=D.byT[t]||[],m=mt(t);return '<tr><td><input type="checkbox"'+(RMW.pick.has(t)?' checked':'')+(who?'':' disabled')+' onchange="rmTog('+enc(t)+',this.checked)"></td><td><b>'+esc(t)+'</b></td><td>'+(rs.length?rs.map(x=>esc(x)+' <span class="small">'+D.per[x].t[t]+' of '+D.per[x].n+'</span>').join('<br>'):'<span class="small">Holds no catalog role often enough to map</span>')+'</td><td><span class="mt '+m+'">'+MTL[m]+'</span></td></tr>';}).join('')+
+      unk.map(r=>'<tr><td></td><td><span class="mt unk">Unknown</span></td><td>'+esc(r)+' <span class="small">answered &ldquo;nobody here&rdquo; on all '+D.per[r].n+'</span></td><td><span class="mt unk">Unknown</span></td></tr>').join('')+'</table>':'<p class="small">No answers yet.</p>')+
+    (notYet.length?'<p class="small" style="margin-top:8px">Not answered anywhere yet: '+notYet.map(esc).join(', ')+'.</p>':'');
+  const diffs=Object.keys(A).filter(k=>rmIsDiff(D,k));
+  document.getElementById('rmDiffs').innerHTML='<h3>Different holders</h3><div class="sub">Activities where a role is held by someone other than its usual title. Each will be kept as that activity&rsquo;s own RACI for the organization, and is evidence for the Readiness Gate and GiGi&rsquo;s reality test (step 3, after GiGi&rsquo;s review).</div>'+
+    (diffs.length?'<table class="t rmtab"><tr><th>Activity</th><th>RACI</th><th>Catalog role</th><th>Held by</th><th>Usually held by</th></tr>'+diffs.map(k=>{const [c,l,role]=k.split('|');return '<tr><td><span class="code">'+c+'</span> '+esc(ACT[c].name)+' <span class="small">&middot; '+esc(ACT[c].cons)+'</span></td><td>'+RM_LETN[l]+'</td><td>'+esc(role)+'</td><td><b>'+esc(A[k])+'</b></td><td>'+esc(D.usual[role].join(', '))+'</td></tr>';}).join('')+'</table>':'<p class="small">None so far.</p>');}
+
+// Catalog role names in running text (findings, owner notes, lists) also show the organization's titles: after each
+// render, text in the main panel is scanned once for mapped catalog roles, longest name first. The walk itself keeps
+// the catalog names, and hover notes already use rnT().
+function rmDecorate(root){if(!isOrg()||!root||S.view==='people'&&S.pmode==='walk')return;const D=rmDerive();
+  const names=Object.keys(D.per).filter(r=>rmTitles(r)).sort((a,b)=>b.length-a.length);if(!names.length)return;
+  const re=new RegExp('('+names.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w])','g');
+  const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const e=n.parentElement;return !e||e.closest('.rmt,script,style,textarea,option,select,input')||!(re.lastIndex=0,re.test(n.nodeValue))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
+  const L=[];while(W.nextNode())L.push(W.currentNode);
+  L.forEach(n=>{re.lastIndex=0;const t=n.nodeValue,f=document.createDocumentFragment();let i=0,m;
+    while((m=re.exec(t))){f.appendChild(document.createTextNode(t.slice(i,m.index)));const sp=document.createElement('span');sp.innerHTML=rn(m[1]);f.appendChild(sp.firstChild);i=m.index+m[1].length;}
+    f.appendChild(document.createTextNode(t.slice(i)));n.replaceWith(f);});}
+function render(){DPC=null;RMD=null;
   const keep=document.querySelector('.notes-panel.open');
   const M={work:[workSide,workMain],people:[peopleSide,peopleMain],data:[dataSide,dataMain],findings:[findSide,findMain]}[S.view]||[workSide,workMain];
   document.getElementById('side').innerHTML=M[0]();
-  document.getElementById('main').innerHTML=M[1]();
+  document.getElementById('main').innerHTML=rmBanner()+M[1]();
+  rmDecorate(document.getElementById('main'));
   placeAssess();
   // An open notes panel (and any note being typed) survives the re-render.
   if(keep){const n=document.getElementById(keep.id);if(n)n.replaceWith(keep);}

@@ -22,6 +22,7 @@
 //   OrgContext.saveReadiness(record)       -> { record }   (GR-012 readiness for one activity's proposed step)
 //   OrgContext.resetReadiness({org, code}) -> { record }   (clears it; the saved version stays in its history)
 //   OrgContext.saveStepEvidence(record)    -> { record }   (GR-037 step evidence for one activity's step)
+//   OrgContext.saveRoleMap({org,set,replace}) -> { answers, savedBy, savedAt }   (who holds each catalog role)
 //   OrgContext.resetStepEvidence({org, code, to}) -> { record }
 //   OrgContext.resetAssessment(orgId, code)
 //   OrgContext.saveOverride(record)        -> { override }  (ceiling override, GR-054)
@@ -187,6 +188,7 @@
     saveReadiness: function (rec) { return api('POST', '/org-api/readiness', rec); },
     resetReadiness: function (rec) { return api('DELETE', '/org-api/readiness', rec); },
     saveStepEvidence: function (rec) { return api('POST', '/org-api/step-evidence', rec); },
+    saveRoleMap: function (body) { return api('POST', '/org-api/role-map', body); },
     resetStepEvidence: function (rec) { return api('DELETE', '/org-api/step-evidence', rec); },
     resetAssessment: function (orgId, code) { return api('DELETE', '/org-api/assessment', { org: orgId, code: code }); },
     saveOverride: function (rec) { return api('POST', '/org-api/ceiling-override', rec); },

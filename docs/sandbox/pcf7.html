@@ -1559,6 +1559,8 @@ var ORG_RECORDS = {};
 var ORG_OVERRIDES = {};  // ceiling overrides (GR-054) for the selected organization
 var ORG_READINESS = {};  // readiness for a proposed step (GR-012, assessed in the Readiness Gate) for the selected organization
 var ORG_STEPEV = {};     // step evidence (GR-037), by activity then step, for the selected organization
+var ORG_ROLEMAP = {};    // who holds each catalog role, by '<activity>|<A|R|C>|<role>' (role map, Dec 5, 2026)
+var ORG_ROLEMAP_AT = null;
 function rerenderAllViews() {
   refreshFourViews();
   renderTopPills();
@@ -1585,6 +1587,8 @@ function applyOrg(org) {
     ORG_OVERRIDES = {};
     ORG_READINESS = {};
     ORG_STEPEV = {};
+    ORG_ROLEMAP = {};
+    ORG_ROLEMAP_AT = null;
     Object.keys(WR_DATA).forEach(code => { WR_DATA[code].rel = REF_REL[code]; });
     orgBanner(org, 0);
     rerenderAllViews();
@@ -1594,6 +1598,8 @@ function applyOrg(org) {
     ORG_RECORDS = j.records || {};
     ORG_READINESS = j.readiness || {};
     ORG_STEPEV = j.stepEvidence || {};
+    ORG_ROLEMAP = j.roleMap || {};
+    ORG_ROLEMAP_AT = null;
     ORG_OVERRIDES = {};
     Object.keys(j.overrides || {}).forEach(k => { if (j.overrides[k] && j.overrides[k].level) ORG_OVERRIDES[k] = j.overrides[k]; });
     let assessed = 0;
