@@ -401,7 +401,7 @@ const HC={High:1,Critical:1};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const pct=(n,d)=>d?Math.round(100*n/d)+'%':'—';
 // RACI is activity level (GR-060, Tim's decision Oct 10, 2026); a process's RACI is computed from its activities (procRaci).
-let S={fview:'ready',renc:'gate',dview:'dash',dlayout:'proc',denc2:'crud',wmode:'dash',denc:'stage',dwhere:'auto',fmode:'exec',dmode:'wp',view:'work',org:'ref',pmode:'pdash',penc:'raci',playout:'proc',prows:'all',pchips:'own',stage:'Automation',appr:'R',esc:'A',wg:'all',ws:'all',wsel:{'7.2.1.4':{t:'gate',k:2}}}, opened={};
+let S={fview:'ready',renc:'gate',dview:'dash',dlayout:'proc',denc2:'crud',wmode:'dash',denc:'stage',dwhere:'auto',fmode:'exec',dmode:'wp',view:'work',org:'ref',pmode:'pdash',penc:'raci',playout:'proc',prows:'all',pchips:'own',stage:'Automation',appr:'R',wg:'all',ws:'all',wsel:{'7.2.1.4':{t:'gate',k:2}}}, opened={};
 const VIEWS=[
  {id:'work',name:'Work',q:'Where does each activity sit, and what moves next?'},
  {id:'people',name:'People',q:'What does this mean for each role?'},
@@ -430,7 +430,7 @@ function duties(a,s){
   const w=workers(a);
   if(rank(s)<=2) w.forEach(r=>set(r,'work'));
   else if(s==='Oversight') (S.appr==='R'?w:a.Aroles).forEach(r=>set(r,'approve'));
-  else if(s==='Agent-delegation'){ w.forEach(r=>set(r,'exc')); if(HC[a.cons]&&S.esc!=='same') (S.esc==='A'?a.Aroles:w.map(mgr)).forEach(r=>set(r,'escIn')); }
+  else if(s==='Agent-delegation'){ w.forEach(r=>set(r,'exc')); if(HC[a.cons]) a.Aroles.forEach(r=>set(r,'escIn')); }  // BR-07: High or Critical exceptions go to the Accountable role
   return d;
 }
 function tally(target,L){
@@ -439,7 +439,7 @@ function tally(target,L){
   (L||DATA.acts).forEach(a=>{
     const c=ceilOf(a), s=target==='Today'?curOf(a):target==='Human-only'?'Human-only':(rank(target)<rank(c)?target:c);
     if(!s){org.una++; a.Aroles.forEach(r=>{if(roles[r]){roles[r].acc++;roles[r].racts.push({a,k:'A'})}}); a.R.forEach(r=>{if(roles[r]){roles[r].resp++;roles[r].racts.push({a,k:'R'})}}); return;}
-    if(rank(s)<=2) org.every++; else if(s==='Oversight') org.approve++; else if(s==='Agent-delegation'){org.exc++; if(HC[a.cons]){org.escHC++; const tg=S.esc==='A'?a.Aroles:S.esc==='mgr'?workers(a).map(mgr):workers(a); if(tg.some(x=>!workers(a).includes(x))) org.escMoved++;}} else org.none++;
+    if(rank(s)<=2) org.every++; else if(s==='Oversight') org.approve++; else if(s==='Agent-delegation'){org.exc++; if(HC[a.cons]){org.escHC++; const tg=a.Aroles; if(tg.some(x=>!workers(a).includes(x))) org.escMoved++;}} else org.none++;
     a.Aroles.forEach(r=>{if(roles[r]){roles[r].acc++;roles[r].racts.push({a,k:'A'})}});
     a.R.forEach(r=>{if(roles[r]){roles[r].resp++;roles[r].racts.push({a,k:'R'})}});
     Object.entries(duties(a,s)).forEach(([r,k])=>{const R=roles[r];if(!R)return;
@@ -484,7 +484,7 @@ function peopleSide(){
   if(S.pmode==='load'){
     h+=stageBtns()+
      '<h5>At Oversight, every instance is approved by</h5>'+btns([['R','The role that did the work'],['A','The Accountable role']],'appr')+
-     '<h5>High and Critical exceptions go to</h5>'+btns([['A','The Accountable role (recommended)'],['mgr','The manager of the role that did the work'],['same','Stay with the role that did the work']],'esc');
+     '<p class="small" style="margin-top:8px">High and Critical exceptions go to the Accountable role (BR-07).</p>';
   }
   return h;
 }
@@ -540,8 +540,7 @@ function peopleMain(){
   else if(o.every===N) f.push('Up to '+S.stage+', a person is still in every instance of every activity. AI helps with the work, but no one stops doing it, so nothing waits for approval, nothing is flagged and accountability doesn’t shift. Those start at Oversight.');
   else{
     const escRoles=names.filter(n=>R[n].escIn).sort((x,y)=>R[y].escIn-R[x].escIn);
-    if(o.escHC) f.push('<b>Exception escalation.</b> '+o.escHC+' of the '+o.exc+' activities that run on flagged exceptions are High or Critical. '+(S.esc==='same'?'With escalation off, they stay with the role that did the work.':(o.escMoved?(o.escMoved===1?'1 of them moves':o.escMoved+' of them move')+' up to another role: '+escRoles.map(n=>n+' ('+R[n].escIn+')').join(', ')+'. ':'')+(o.escHC-o.escMoved?(o.escHC-o.escMoved)+(o.escHC-o.escMoved===1?' stays where it is':' stay where they are')+', because the role doing the work is already the one they would go to.':'')));
-    if(S.esc==='mgr'){const out=names.filter(n=>R[n].escIn&&!R[n].acc);if(out.length) f.push('<b>Escalating by reporting line</b> sends hard exceptions to '+out.join(' and ')+', which '+(out.length>1?'are':'is')+' Accountable for none of these activities.');}
+    if(o.escHC) f.push('<b>Exception escalation.</b> '+o.escHC+' of the '+o.exc+' activities that run on flagged exceptions are High or Critical. '+((o.escMoved?(o.escMoved===1?'1 of them moves':o.escMoved+' of them move')+' up to another role: '+escRoles.map(n=>n+' ('+R[n].escIn+')').join(', ')+'. ':'')+(o.escHC-o.escMoved?(o.escHC-o.escMoved)+(o.escHC-o.escMoved===1?' stays where it is':' stay where they are')+', because the role doing the work is already the one they would go to.':'')));
     const rise=names.filter(n=>R[n].left&&B[n].left).map(n=>[n,R[n].leftHC/R[n].left-B[n].leftHC/B[n].left]).filter(x=>x[1]>0.005).sort((x,y)=>y[1]-x[1]);
     if(rise.length) f.push('<b>A harder remainder.</b> For '+rise.length+' role'+(rise.length>1?'s':'')+', what is left is more often High or Critical than at the Human-only baseline: '+rise.slice(0,4).map(([n])=>n+' '+pct(B[n].leftHC,B[n].left)+' → '+pct(R[n].leftHC,R[n].left)).join(', ')+'.');
     const conc=names.filter(n=>R[n].answer>0).sort((x,y)=>R[y].answer-R[x].answer);
@@ -582,11 +581,11 @@ function coeHead(a,close){
   return '<div class="ibox">'+close+'<h4>Consequence of Error — '+a.cons+'</h4><div class="isub">'+esc(a.cn||'')+'</div>'+
    '<table class="it">'+CF.map(([k,l])=>{const y=(a.cf||[]).includes(k);return '<tr'+(y?'':' class="off"')+'><td class="ck">'+(y?'✓':'')+'</td><td>'+l+'</td></tr>'}).join('')+'</table>';
 }
-// People view: who takes this activity's exceptions follows the left panel's escalation setting and the selected stage.
+// People view: who takes this activity's exceptions follows BR-07 and the selected stage.
 function pplRoute(a,st){
   const w=workers(a), hc=HC[a.cons];
-  const to=!hc?w:S.esc==='A'?a.Aroles:S.esc==='mgr'?[...new Set(w.map(mgr))]:w;
-  const how=!hc?'Low or Moderate: exceptions go to the role doing the work':S.esc==='A'?'High or Critical: exceptions go to the Accountable role':S.esc==='mgr'?'High or Critical: exceptions go to the manager of the role doing the work':'High or Critical: exceptions stay with the role doing the work';
+  const to=!hc?w:a.Aroles;
+  const how=!hc?'Low or Moderate: exceptions go to the role doing the work':'High or Critical: exceptions go to the Accountable role';
   const c=derivedCeil(a);
   const now=st==='Agent-delegation'?'At the selected stage it runs on flagged exceptions, so this applies now.'
     :st==='Automation'?'At the selected stage it is at Automation: no person sees an instance, and the Accountable role ('+a.Aroles.map(rn).join(', ')+') stays answerable.'
