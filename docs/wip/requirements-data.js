@@ -740,8 +740,14 @@ window.REQUIREMENTS = [
   "spec_doc": "CHRO / HRBP Manager / Recruiter Pattern Transition Narratives",
   "spec_section": "Stage-First View — M1→M3→M5 by HITL pattern",
   "wip_item": "chro-narratives, hrbp-narratives, recruiter-narratives",
-  "next_action": "Build a side-by-side comparison of two roles at similar % H, such as the HRBP Manager and the Director of HR Ops.",
-  "decision": null,
+  "next_action": "Tim and GiGi vote on the role comparison sketch (docs/wip/role_comparison_sketch.html); on approval it is built into the People view as Compare roles.",
+  "decision": {
+    "id": "compare-roles",
+    "type": "design",
+    "question": "Approve the role comparison as sketched, built into the People view as Compare roles.",
+    "spec": "role_comparison_sketch.html",
+    "summary": "Any two roles side by side in GiGi's three columns (role, human work that remains, potential human consequence), computed from the master data: % H, what a person still does by kind, the decisions it carries, the High or Critical share against the Human-only baseline, the Consequence of Error factors at stake, decision point records owned, and activities answered for with no person in the instance. It opens on the closest pair (Recruiter and HRIS Analyst, both 21% H at the ceiling), follows the People view's Where the work is setting and an organization's own titles, and later feeds the executive per-role view (GR-024)."
+  },
   "decisions": [],
   "log": "Role-catalog-level version of GR-024's L3/L4-level ambition. The 3 existing Pattern Transition Narratives are real qualitative per-role narratives of remaining human work — close to what's asked. Gap: GiGi's ask is specifically a side-by-side comparison table across roles at similar H% (e.g. HRBP Manager vs. HR Ops leader); the 3 narratives are individual deep-dives, not built as a comparison view yet.",
   "legacy_status": "Partially Addressed"
