@@ -148,12 +148,15 @@ details.fold[open] { padding-bottom: 6px; }
   <div class="b-label">Awaiting your decision</div>
   <div data-decision-for="GR-054"></div>
   <div class="b-label">If approved</div>
-  <p class="small">7.1.2.6, 7.2.3.3 and 7.4.5 come down to Oversight; the seven Automation activities each record their control; the rule goes into the Worker&rsquo;s check. 15 activities whose only factors are the judgment floor or accountability can no longer be overridden, including 7.2.1.1 and 7.3.2.1.</p>
+  <p class="small">An override can name only a governance, legal or technical readiness factor; a legal one also names the control that catches errors at the raised level. 15 of today&rsquo;s 51 eligible activities, whose only factors are the judgment floor or accountability, can no longer be overridden. The 11 High activities stay as they are: all at Agent-delegation, each with its control in its decision point record. The rule goes into the business rules (BR-20) and the Worker&rsquo;s check.</p>
+  <div class="b-label">Restated Dec 6, 2026</div>
+  <p class="small">The September version of this decision asked to bring 7.1.2.6, 7.2.3.3 and 7.4.5 down to Oversight and to name a control for seven activities at Automation. Since then the Consequence of Error gates (BR-08, CL-017) took those seven to Agent-delegation, and the decision point records (GR-042) wrote a control for every High activity. What is still open is the override rule itself, so the decision is restated around it, with a fresh vote.</p>
   <div class="reqline">Designs <a href="requirements_register.html#GR-054">GR-054</a>. Part of <a href="requirements_register.html#GR-052">GR-052</a> <a href="reference_model_assessment_layer_spec.html">reference model</a>.</div>
 </div>
 
   <h2>1. The problem</h2>
-  <p>An organization cannot override a High Consequence of Error ceiling, yet the reference gives 11 High activities a ceiling at Agent-delegation or Automation, where no person handles each instance. The reference allows more than any organization could be approved for. One rule should govern both, and the ceiling factors &mdash; the reasons each ceiling sits where it does &mdash; are what separate the cases.</p>
+  <p>Today an override can name any of the activity&rsquo;s own ceiling factors, as long as Consequence of Error is Low or Moderate. But the factors are of two kinds. Governance / sign-off, legal / fiduciary duty and a technical readiness gap describe conditions that can change in one organization: a sign-off step it has replaced, a control it runs, a system it has in place. The judgment floor, accountability and relational stakes describe why the work stays human by its nature; they do not stop holding because one organization says so. An override naming one of those is a disagreement with the reference, not evidence that a condition has changed.</p>
+  <p>The September version also had 11 High activities whose reference ceiling went further than the rule would allow. That part has since been settled by other work (section 2, the 11 High activities).</p>
 
   <h2>2. The design</h2>
   <h3>The rule today</h3>
@@ -164,33 +167,58 @@ details.fold[open] { padding-bottom: 6px; }
     <tr><td class="k">Evidence and approval</td><td>What shows the factor no longer holds; the Accountable role that approved it. Reviews record the Accountable role that confirmed it. No one&rsquo;s name is recorded.</td></tr>
     <tr><td class="k">Review</td><td>Each audit by the process owner is recorded (date, who confirmed, note); the panel shows how long ago. A review re-checks the override against the current reference and is refused if it no longer meets the rule.</td></tr>
   </table>
-  <h3>The proposed revision: the ceiling factors decide</h3>
+  <h3>The proposed revision: only factors that can change are overridden</h3>
   <table>
-    <tr><th style="width:24%">Ceiling factor</th><th>In the reference, at High or Critical</th><th style="width:34%">Override</th></tr>
-    <tr><td class="k">Governance / sign-off</td><td>A person stays on every instance: the ceiling is at most Augmentation.</td><td>At Low or Moderate only.</td></tr>
-    <tr><td class="k">Legal / fiduciary</td><td>Above Oversight only when the ceiling names the control that catches errors at scale. (Was &ldquo;above Augmentation&rdquo; before the Oct 6 ramp-order correction; the same stages, Agent-delegation and Automation.)</td><td>At Low or Moderate only, naming the control.</td></tr>
-    <tr><td class="k">Technical readiness gap</td><td>No constraint.</td><td>At any Consequence of Error: the gap can close.</td></tr>
-    <tr><td class="k">Judgment floor, accountability, relational</td><td>No constraint beyond the ceiling.</td><td>Never.</td></tr>
+    <tr><th style="width:26%">Ceiling factor</th><th style="width:38%">An override naming it</th><th>Why</th></tr>
+    <tr><td class="k">Governance / sign-off</td><td>Allowed, at Low or Moderate.</td><td>A sign-off step is an organizational arrangement; an organization can show it has another safeguard.</td></tr>
+    <tr><td class="k">Legal / fiduciary duty</td><td>Allowed, at Low or Moderate, naming the control that catches errors at the raised level, owned by the Accountable role.</td><td>The duty stays; what changes is how it is met. Same idea as BR-13&rsquo;s named control.</td></tr>
+    <tr><td class="k">Technical readiness gap</td><td>Allowed, at Low or Moderate.</td><td>The gap can close. Kept at the same Consequence of Error bar as the others, so one rule covers every override.</td></tr>
+    <tr><td class="k">Judgment floor, accountability, relational</td><td>Never.</td><td>They say why the work stays human, not a condition one organization can remove. Disagreeing with one is a change to the reference, made through the change log.</td></tr>
   </table>
-  <p>Patterns were considered as the criterion and set aside: all 11 High activities that carry a pattern are Transaction, so a pattern cap cannot separate them.</p>
+  <p>The Consequence of Error bar is unchanged: High and Critical activities are never overridden. Evidence, approval by the Accountable role and reviews at the process owner&rsquo;s audits stay as they are.</p>
   <details class="fold">
-    <summary>The 11 High activities and what the revision does to each</summary>
+    <summary>The 15 activities that would no longer be eligible</summary>
     <table>
-      <tr><th style="width:8%">Activity</th><th style="width:16%">Name</th><th style="width:11%">Ceiling</th><th style="width:11%">Factors</th><th style="width:28%">Proposed</th><th>AI-touched inputs the control must cover</th></tr>
-      <tr><td class="k">7.1.2.6</td><td>Implement diversity, equity, and inclusion plan</td><td>Agent-delegation</td><td>Legal; Governance / sign-off</td><td>Oversight. Its note names the review checkpoint as the safeguard.</td><td>HR Program <span style="color:#888;font-size:11px;white-space:nowrap">7.1.2.4, Agent-delegation</span></td></tr>
-      <tr><td class="k">7.2.3.3</td><td>Test candidates</td><td>Agent-delegation</td><td>Legal; Governance / sign-off</td><td>Oversight. Its note names the review checkpoint as the ceiling.</td><td>Applicant Record <span style="color:#888;font-size:11px;white-space:nowrap">7.2.2.3</span></td></tr>
-      <tr><td class="k">7.4.5</td><td>Monitor legal and regulatory environment</td><td>Agent-delegation</td><td>Legal; Governance / sign-off</td><td>Oversight. Its note names the review-before-acting step as the ceiling.</td><td><span style="color:#888">None</span></td></tr>
-      <tr><td class="k">7.3.4.5</td><td>Develop, conduct, and manage employee training programs</td><td>Agent-delegation</td><td>Legal; Technical readiness gap</td><td>Decide: keep Agent-delegation, naming the control (tracking of statutory training deadlines), or bring down to Oversight.</td><td><span style="color:#888">None</span></td></tr>
-      <tr><td class="k">7.2.5.1</td><td>Obtain candidate background information</td><td>Automation</td><td>Legal</td><td>Keep, naming the control. Suggested: the FCRA adverse-action process, with an audit of how results are used.</td><td>Applicant Record <span style="color:#888;font-size:11px;white-space:nowrap">7.2.2.3</span></td></tr>
-      <tr><td class="k">7.3.4.6</td><td>Manage examinations and certifications</td><td>Automation</td><td>Legal</td><td>Keep, naming the control. Suggested: credential-expiry alerts and a periodic audit of required credentials.</td><td>Training Record <span style="color:#888;font-size:11px;white-space:nowrap">7.3.4.5, Agent-delegation</span></td></tr>
-      <tr><td class="k">7.5.1.5</td><td>Administer compensation and rewards to employees</td><td>Automation</td><td>Legal</td><td>Keep, naming the control. Suggested: pay-change reconciliation against approved compensation decisions.</td><td>Performance Review <span style="color:#888;font-size:11px;white-space:nowrap">7.3.2.3, Oversight</span><br>Compensation Record <span style="color:#888;font-size:11px;white-space:nowrap">7.5.1.6</span><br>Payroll Record <span style="color:#888;font-size:11px;white-space:nowrap">7.5.4</span><br>Compensation Plan <span style="color:#888;font-size:11px;white-space:nowrap">7.5.1.8, Oversight</span></td></tr>
-      <tr><td class="k">7.5.4</td><td>Administer payroll</td><td>Automation</td><td>Legal</td><td>Keep, naming the control. Suggested: pre-payroll audit and post-payroll reconciliation.</td><td>Compensation Record <span style="color:#888;font-size:11px;white-space:nowrap">7.5.1.5</span><br>Benefits Enrollment <span style="color:#888;font-size:11px;white-space:nowrap">7.5.2.2</span><br>Employee Master Record <span style="color:#888;font-size:11px;white-space:nowrap">7.6.2.1</span><br>Time and Attendance Record <span style="color:#888;font-size:11px;white-space:nowrap">7.7.6</span></td></tr>
-      <tr><td class="k">7.6.2.2</td><td>Manage leave of absence</td><td>Automation</td><td>Legal</td><td>Keep, naming the control. Suggested: eligibility rules with an audit of denials and FMLA/ADA timelines.</td><td>Benefits Enrollment <span style="color:#888;font-size:11px;white-space:nowrap">7.5.2.2</span><br>Employee Master Record <span style="color:#888;font-size:11px;white-space:nowrap">7.6.2.1</span><br>Time and Attendance Record <span style="color:#888;font-size:11px;white-space:nowrap">7.7.6</span></td></tr>
-      <tr><td class="k">7.6.2.3</td><td>Manage offboarding</td><td>Automation</td><td>Legal</td><td>Keep, naming the control. Suggested: final-pay reconciliation and access-removal verification.</td><td>Compensation Record <span style="color:#888;font-size:11px;white-space:nowrap">7.5.1.5</span><br>Benefits Enrollment <span style="color:#888;font-size:11px;white-space:nowrap">7.5.2.2</span><br>Payroll Record <span style="color:#888;font-size:11px;white-space:nowrap">7.5.1.5</span><br>Separation Record <span style="color:#888;font-size:11px;white-space:nowrap">7.6.2.1</span><br>Employee Master Record <span style="color:#888;font-size:11px;white-space:nowrap">7.6.2.1</span><br>Time and Attendance Record <span style="color:#888;font-size:11px;white-space:nowrap">7.7.6</span></td></tr>
-      <tr><td class="k">7.7.6</td><td>Develop and manage time and attendance systems</td><td>Automation</td><td>Legal</td><td>Keep, naming the control. Suggested: exception reports reconciled against payroll each cycle.</td><td>Employee Master Record <span style="color:#888;font-size:11px;white-space:nowrap">7.6.2.1</span></td></tr>
+      <tr><th style="width:10%">Activity</th><th>Name</th><th style="width:13%">Rating</th><th style="width:15%">Ceiling</th><th style="width:20%">Factors</th></tr>
+      <tr><td class="k">7.1.1.1</td><td>Identify strategic HR needs</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.1.1.3</td><td>Determine HR function roles and structure</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.1.1.4</td><td>Determine HR delivery model</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.1.1.6</td><td>Establish HR measures</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.1.1.10</td><td>Design the employee experience</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.1.2.1</td><td>Perform strategic workforce planning</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.1.3.4</td><td>Review and revise HR plans</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.1.4</td><td>Develop competency management models</td><td>Moderate</td><td>Augmentation</td><td>Judgment floor; Accountability</td></tr>
+      <tr><td class="k">7.2.1.1</td><td>Align staffing plan to work force plan and business unit strategies/resource needs</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.2.3.1</td><td>Identify and deploy candidate selection tools</td><td>Moderate</td><td>Augmentation</td><td>Accountability</td></tr>
+      <tr><td class="k">7.3.2.1</td><td>Define employee performance objectives</td><td>Moderate</td><td>Augmentation</td><td>Judgment floor</td></tr>
+      <tr><td class="k">7.3.3.2</td><td>Develop employee career plans and career paths</td><td>Moderate</td><td>Augmentation</td><td>Judgment floor</td></tr>
+      <tr><td class="k">7.4.3</td><td>Manage labor management partnerships</td><td>Moderate</td><td>Augmentation</td><td>Judgment floor</td></tr>
+      <tr><td class="k">7.5.3.1</td><td>Deliver programs to support work/life balance for employees</td><td>Moderate</td><td>Augmentation</td><td>Judgment floor</td></tr>
+      <tr><td class="k">7.7.2</td><td>Manage employee inquiry process</td><td>Moderate</td><td>Augmentation</td><td>Judgment floor</td></tr>
     </table>
-    <p class="small"><strong>AI-touched inputs</strong> (added Oct 6, from the work-product analysis, GR-046): each work product the activity reads or updates whose most automated other producer is at Augmentation or further, at the Progression Ceiling. Each is shown with that producer, which is at Automation unless marked. For the seven kept at Automation, these are what the named control has to catch, since no person stands between them and the activity: payroll&rsquo;s control must cover four inputs, offboarding&rsquo;s six. The nine activities with inputs are exactly the nine where the Work Product view finds an unchecked hand-off; the two found separately agree. 7.4.5 and 7.3.4.5 have none.</p>
-    <p class="small"><strong>7.3.4.5</strong> is the odd one: its factors are legal and a technical readiness gap, not governance, so it would be the one High activity an organization could override.</p>
+    <p class="small">36 activities stay eligible: 26 name a technical readiness gap, 9 a legal duty and 4 governance (some name more than one). All 15 are Moderate at Augmentation, and every one is a strategy, design or people-judgment activity, which is where the reference means a person to stay.</p>
+  </details>
+
+  <h3>The 11 High activities</h3>
+  <p><strong>Recommended: no change.</strong> Since CL-017 no High activity is at Automation: the Consequence of Error gate (BR-08) took the seven that were to Agent-delegation. All 11 now sit at Agent-delegation, and the control the September version asked each to name is in its decision point record: the trigger condition says which instances a person decides, and the documentation logs the AI-decided ones so they can be sampled. You approved all 11 records; they await GiGi&rsquo;s vote.</p>
+  <p>For 7.1.2.6, 7.2.3.3 and 7.4.5, whose ceiling notes name a review checkpoint as the safeguard, the record&rsquo;s trigger is that checkpoint. If you would rather governance mean a person signs off every instance, those three come down to Oversight and their records drop the trigger; I don&rsquo;t recommend it, since it would undo three records you have approved. 7.3.4.5 is High, so it is not overridable either way.</p>
+  <details class="fold">
+    <summary>The 11 and the control in each record</summary>
+    <table>
+      <tr><th style="width:9%">Activity</th><th style="width:22%">Name</th><th style="width:15%">Factors</th><th>Control in the decision point record (a person decides&hellip;)</th></tr>
+      <tr><td class="k">7.1.2.6</td><td>Implement diversity, equity, and inclusion plan</td><td>Legal; Governance</td><td>any corrective action that changes an individual&rsquo;s pay, role or access, any Legal* has raised, and any measure off target beyond the plan.</td></tr>
+      <tr><td class="k">7.2.3.3</td><td>Test candidates</td><td>Legal; Governance</td><td>scores near the cutoff, accommodation requests, and every candidate while any group&rsquo;s pass rate is below four-fifths of the highest (UGESP).</td></tr>
+      <tr><td class="k">7.4.5</td><td>Monitor legal and regulatory environment</td><td>Legal; Governance</td><td>any alert that changes a policy, a compliance step or a deadline, and any AI rates as uncertain.</td></tr>
+      <tr><td class="k">7.3.4.5</td><td>Develop, conduct, and manage employee training programs</td><td>Legal; Technical</td><td>any program delivering legally mandated training, changing mandated content, or missing a statutory deadline.</td></tr>
+      <tr><td class="k">7.2.5.1</td><td>Obtain candidate background information</td><td>Legal</td><td>every check that returns a record, and every pre-adverse and adverse action.</td></tr>
+      <tr><td class="k">7.3.4.6</td><td>Manage examinations and certifications</td><td>Legal</td><td>every denial, every lapse of a required credential, and any exam result that disagrees with the Training Record.</td></tr>
+      <tr><td class="k">7.5.1.5</td><td>Administer compensation and rewards to employees</td><td>Legal</td><td>changes outside the approved band or plan, off-cycle or retroactive changes, and changes above a set amount.</td></tr>
+      <tr><td class="k">7.5.4</td><td>Administer payroll</td><td>Legal</td><td>runs with variances beyond tolerance, a failed reconciliation, retroactive or off-cycle payments, and final pay.</td></tr>
+      <tr><td class="k">7.6.2.2</td><td>Manage leave of absence</td><td>Legal</td><td>every denial, intermittent or extended leave, leave tied to an accommodation, and any case Legal* flags.</td></tr>
+      <tr><td class="k">7.6.2.3</td><td>Manage offboarding</td><td>Legal</td><td>every involuntary separation, any with severance or a release, and any where final pay or access removal is late.</td></tr>
+      <tr><td class="k">7.7.6</td><td>Develop and manage time and attendance systems</td><td>Legal</td><td>any change to pay, overtime or rounding rules, or to meal and rest break rules.</td></tr>
+    </table>
+    <p class="small">Summarized from GDP_RECORDS in the sandbox; the full records are on the <a href="gdp_record_review.html">decision point record review</a> page.</p>
   </details>
 
   <h2>3. What is built</h2>
@@ -198,12 +226,11 @@ details.fold[open] { padding-bottom: 6px; }
     <li>The Ceiling override section of the assessment panel: record, change, remove, and record a review.</li>
     <li>The Worker&rsquo;s check against <code>reference-wr.json</code>, generated from the master data and kept in step by CI; each override records the reference version it was approved against.</li>
     <li>The ramp rings, and the organization&rsquo;s &ldquo;past ceiling, no override&rdquo; count.</li>
-    <li><strong>Not yet:</strong> the proposed revision, pending the decision above.</li>
+    <li><strong>Not yet:</strong> the factor rule (BR-20 and the Worker&rsquo;s check), pending the decision above. Once it is in, any existing override that names the judgment floor, accountability or relational stakes is refused at its next review, as the review already re-checks the rule.</li>
   </ul>
 
   <h2>4. Open questions</h2>
-  <div class="open-item"><div class="oi-name">7.3.4.5 &mdash; Tim and GiGi</div><p>Keep at Agent-delegation with a named control, or bring down to Oversight.</p></div>
-  <div class="open-item"><div class="oi-name">The seven controls &mdash; Tim and GiGi</div><p>Confirm or replace each suggested control in the table above.</p></div>
+  <p>None. The two from September (7.3.4.5, and the seven controls) are answered by section 2: 7.3.4.5 stays at Agent-delegation and is not overridable, and the controls are in the decision point records.</p>
 
 </div>
 
