@@ -72,9 +72,10 @@ ul.why{margin:6px 0 0 18px;font-size:12.5px;line-height:1.6;color:var(--gray)}
   <h5>Show</h5>
   <label class="tog"><input type="checkbox" id="showCat" checked onchange="render()"> The catalog role under each title</label>
   <h5>What to decide</h5>
-  <p>Six points, each with my recommended answer, are at the bottom of the page. If you and GiGi agree with them, they are approved together and written into the business rules as BR-19 (proposed). Then I build step 3.</p>
+  <p>Six points, each with my recommended answer, are at the bottom of the page, followed by one vote for all of them. Once you and GiGi both approve, they are written into the business rules as BR-19 and step 3 is built.</p>
 </div>
-<div class="main" id="main"><div class="card sub">Reading the sandbox&rsquo;s master data&hellip;</div></div>
+<div class="main"><div id="main"><div class="card sub">Reading the sandbox&rsquo;s master data&hellip;</div></div>
+<div class="card" id="vote"><h3>Approve step 3</h3><div class="sub">One vote covers D1 to D6 and BR-19 as written above. If either of you would change a point, choose Approve and say which in the note; it is applied in the build. Recorded on GR-052 in the Requirements Register.</div><div data-decision-for="GR-052"></div></div></div>
 </div>
 <script>
 (function(){
@@ -219,7 +220,7 @@ function render(){
    '<div class="card"><h3>Readiness Gate &middot; role readiness</h3><div class="sub">The roles the gate assesses for this activity&rsquo;s next step, as '+ORG+' holds them.</div>'+gatePane(o)+'</div>'+
    '<div class="card"><h3>Decision point record</h3><div class="sub">The record&rsquo;s written fields are reference data and stay as they are; the owner and the roles in them are read through the organization&rsquo;s answers.</div>'+recordPane(o,D)+'</div>'+
    '<div class="card"><h3>Findings &middot; role map check</h3><div class="sub">Across all '+acts.length+' activities, for the answers in this case.</div>'+findings(A,D,true)+'</div>'+
-   '<div class="card"><h3>What to decide</h3><div class="sub">Each point carries my recommended answer, so one approval covers all six if you and GiGi agree. A &ldquo;not this one&rdquo; on any point is easy to work around: each changes one part of the build.</div>'+
+   '<div class="card"><h3>What to decide</h3><div class="sub">Each point carries my recommended answer, so one approval covers all six. The vote is below. A change to any one point goes in your note; each changes one part of the build.</div>'+
      DECS.map(([id,t,r])=>'<div class="dec"><div class="dh"><span class="id">'+id+'</span>'+t+'</div><div class="rec">'+r+'</div></div>').join('')+
      '<h4>Written into the business rules on approval</h4><div class="rule">'+RULE+'</div></div>';
 }
@@ -230,4 +231,7 @@ fetch(SANDBOX,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.st
  .catch(e=>{document.getElementById('main').innerHTML='<div class="err">Could not read the master data from Sandbox 7.0 ('+esc(e.message)+'). Open the <a href="../sandbox/pcf7.html">sandbox</a> instead.</div>';});
 })();
 </script>
+<script src="requirements-data.js"></script>
+<script src="decision-widget.js"></script>
+<script>document.querySelectorAll('[data-decision-for]').forEach(function (el) { DecisionWidget.mount(el, el.getAttribute('data-decision-for')); });</script>
 </body></html>

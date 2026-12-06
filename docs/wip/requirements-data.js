@@ -1423,7 +1423,13 @@ window.REQUIREMENTS = [
   "spec_section": "Whole spec",
   "wip_item": "reference-model-spec — reference_model_assessment_layer_spec.html",
   "next_action": "Accept the Unassessed state in the sandbox: open ABC Test Org and check the Work dashboard, an unassessed activity’s ramp, People and Data at Today, and the Findings summary.",
-  "decision": null,
+  "decision": {
+    "id": "role-map-step3",
+    "type": "design",
+    "question": "Approve role mapping step 3 as sketched: decisions D1 to D6 and the proposed rule BR-19.",
+    "spec": "role_mapping_step3_sketch.html",
+    "summary": "An organization's answers in the walk start to count: a different holder becomes its own RACI for that activity; readiness records follow the holder; a required role nobody holds, or not yet answered once the walk has started, holds the Readiness Gate on High or Critical work and is flagged below; nobody Accountable leaves the activity with no anchor and its decision point record without an owner; Findings gets a role map check. BR-19 is added to BUSINESS_RULES and step 3 is built. A change to any point goes in your decision note and is applied in the build."
+  },
   "decisions": [
    {"id": "design", "question": "Approve the reference model and organization assessment layer design, with organization assessments starting Unassessed.", "outcome": "approve", "date": "Nov 5, 2026", "tim": "Approve (Nov 5 call)", "gigi": "Approve (Nov 5 call)"}
   ],
