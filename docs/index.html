@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Documentation — Human-AI Partnership Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1B4F8A; --navy-d: #0D2D4F; --navy-l: #EEF3FA; --dark: #0D1B2A;
+  --gray: #444; --lgray: #888; --bg: #F4F6FB; --border: #DDE3EE;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--dark); }
+.masthead { background: var(--navy-d); color: #fff; padding: 40px 24px 32px; text-align: center; }
+.masthead h1 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 28px; margin-bottom: 4px; }
+.masthead .tagline { font-size: 14px; color: #fff; font-style: italic; margin-bottom: 20px; }
+.masthead nav a { color: #CFE0F5; text-decoration: none; font-size: 13px; font-weight: 600; margin: 0 14px; padding-bottom: 3px; border-bottom: 2px solid transparent; }
+.masthead nav a:hover, .masthead nav a.active { color: #fff; border-bottom-color: #7B9FD1; }
+.doc { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+.doc p.intro { font-size: 14px; line-height: 1.8; color: var(--gray); margin-bottom: 28px; text-align: center; }
+.doc h2 { font-size: 16px; color: var(--navy-d); font-weight: 700; margin: 30px 0 4px; padding-bottom: 6px; border-bottom: 2px solid var(--navy-l); }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: 12px; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 7px 10px; font-size: 10.5px; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:nth-child(even) td { background: #FAFBFD; }
+td.doc-name { font-weight: 700; color: var(--navy-d); white-space: nowrap; }
+.doc-link { color: var(--navy); text-decoration: none; font-weight: 700; }
+.doc-link:hover { text-decoration: underline; }
+.doc-desc { color: var(--gray); }
+footer { text-align: center; padding: 40px 24px 48px; border-top: 1px solid var(--border); margin-top: 40px; }
+footer p { font-size: 12px; color: var(--lgray); line-height: 1.8; }
+footer a { color: var(--navy); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <h1>Human-AI Partnership Framework</h1>
+  <div class="tagline">Where human judgment belongs</div>
+  <nav>
+    <a href="index.html" class="active">Documentation</a>
+    <a href="hitl_dashboard_final.html">Dashboard</a>
+    <a href="wip/index.html">Work in Progress</a>
+  </nav>
+</div>
+
+<div class="doc">
+  <p class="intro">A HITL-driven architecture for designing and governing human-AI partnership &mdash; where AI does the work, and where human judgment stays load-bearing, on purpose. Start with Core Methodology if you're new here; the Process View documents apply it domain by domain, against real, individually-classified activity data.</p>
+
+  <h2>Core Methodology</h2>
+  <table>
+    <tr><th>Document</th><th>What it covers</th></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="hitl_methodology.html">The HITL Design Methodology</a></td><td class="doc-desc">The core method: how an activity gets classified, and what pattern type and the working-relationship ramp each contribute to that classification.</td></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="hitl_maturity_scale.html">Understanding Working-Relationship Progression</a></td><td class="doc-desc">The Current State / Future State / Progression Ceiling model &mdash; what each term means, and how the Progression Ceiling Rule protects judgment- and accountability-carrying work from drifting toward full automation.</td></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="hitl_origin_story.html">Why We Built This: The HAL 9000 Story</a></td><td class="doc-desc">The failure mode this framework exists to answer, and the real, shipped pieces that close it off one at a time.</td></tr>
+  </table>
+
+  <h2>Process View</h2>
+  <table>
+    <tr><th>Domain</th><th>What it covers</th></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="process_catalog_pcf7.html">PCF 7.0 &mdash; Human Resources</a></td><td class="doc-desc">Develop and Manage Human Resources, mapped end to end across six value streams &mdash; including the domain-wide Working Relationship Progression Table, individually classified for all 118 activities.</td></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="process_catalog_pcf8.html">PCF 8.0 &mdash; Information Technology</a></td><td class="doc-desc">Information Technology, mapped end to end across eight value streams, plus the domain-wide Maturity Assessment and RACI reference.</td></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="process_catalog_pcf9.html">PCF 9.0 &mdash; Finance</a></td><td class="doc-desc">Finance, mapped end to end across nine value streams, plus the domain-wide Maturity Assessment and RACI reference.</td></tr>
+  </table>
+
+  <h2>Organizational Role Taxonomy</h2>
+  <table>
+    <tr><th>Document</th><th>What it covers</th></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="role_taxonomy.html">Master Role Taxonomy</a></td><td class="doc-desc">The APQC PCF-aligned organizational role catalog underlying the RACI and Role Impact work across domains.</td></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="role_taxonomy_pcf8.html">Role Taxonomy &mdash; PCF 8.0</a></td><td class="doc-desc">The IT-specific role catalog for PCF 8.0.</td></tr>
+  </table>
+
+  <h2>Dashboard</h2>
+  <table>
+    <tr><th>Document</th><th>What it covers</th></tr>
+    <tr><td class="doc-name"><a class="doc-link" href="hitl_dashboard_final.html">HITL Design Dashboard</a></td><td class="doc-desc">The framework's working dashboard across all domains.</td></tr>
+  </table>
+</div>
+
+<footer>
+  <p>
+    <strong style="color:var(--navy)">Timothy P. King</strong> &nbsp;&middot;&nbsp; Human Enterprise Architect &nbsp;&middot;&nbsp; September 2026<br>
+    Co-developed with Claude (Anthropic)<br>
+    <a href="mailto:timothy.king@hitldrivenarchitecture.com">timothy.king@hitldrivenarchitecture.com</a>
+    &nbsp;&middot;&nbsp; hitldrivenarchitecture.com
+  </p>
+</footer>
+
+</body>
+</html>

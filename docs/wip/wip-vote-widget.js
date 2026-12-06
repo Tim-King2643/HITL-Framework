@@ -31,6 +31,23 @@
   var CHOICE_LABEL = { approve: 'Approve', revise: 'Needs Revision', park: 'Park', deny: 'Deny' };
   var CHOICE_TAG = { approve: 'Approved', revise: 'Needs Revision', park: 'Parked', deny: 'Denied' };
 
+  // Document status ladder — separate from the Development Stage ladder
+  // (Concept/Step 1.../Commercialize), which lives in the catalog instead.
+  // This one tracks the document's own review maturity: Proposed -> Under
+  // Review -> Concept Agreed -> Text Approved -> Adopted -> Published.
+  var DOC_LADDER_STEPS = [
+    { id: 'proposed', label: 'Proposed' },
+    { id: 'under-review', label: 'Under Review' },
+    { id: 'concept-agreed', label: 'Concept Agreed' },
+    { id: 'text-approved', label: 'Text Approved' },
+    { id: 'adopted', label: 'Adopted' },
+    { id: 'published', label: 'Published' }
+  ];
+  // 'text-approved' has no index of its own — Adopted (index 4) implies it,
+  // since the two are treated as the same moment (see index.js). Landing on
+  // 'adopted' lights up both the Text Approved and Adopted nodes as passed.
+  var DOC_LADDER_INDEX = { proposed: 0, 'under-review': 1, 'concept-agreed': 2, adopted: 4, published: 5 };
+
   var identity = null;
   var latestItems = {};
   var pollTimer = null;
@@ -74,9 +91,12 @@
       'border-radius:6px;border:1px solid var(--navy,#1B4F8A);background:var(--navy,#1B4F8A);color:#fff;cursor:pointer;white-space:nowrap;}',
       '.wip-vote-note-row button:hover{background:var(--navy-d,#0D2D4F);}',
       '.wip-vote-saved{font-size:11px;color:#1B7A4C;margin-top:6px;}',
+      '.wip-vote-round{font-size:12px;color:#4E5D78;background:#F4F6FB;border-radius:6px;padding:6px 10px;margin:8px 0 2px;}',
+      '.wip-vote-flash{font-size:12px;font-weight:600;color:#1B7A4C;margin:8px 0 2px;}',
+      '.wip-vote-flash.is-err{color:#A23B3B;}',
       '.wip-vote-unrecognized{font-size:12px;color:var(--lgray,#888);font-style:italic;padding-top:12px;border-top:1px dashed var(--border,#DDE3EE);}',
-      '.wip-status-badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;',
-      'border-radius:4px;padding:4px 9px;white-space:nowrap;}',
+      '.wip-status-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;',
+      'border-radius:3px;padding:3px 7px;white-space:nowrap;}',
       '.wip-publish-row{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border,#DDE3EE);',
       'display:flex;align-items:center;gap:12px;flex-wrap:wrap;}',
       '.wip-publish-btn{font-family:"Segoe UI",sans-serif;font-size:12.5px;font-weight:700;padding:7px 16px;',
@@ -85,27 +105,40 @@
       '.wip-publish-hint{font-size:12px;color:var(--lgray,#888);}',
       '.wip-publish-status{font-size:12.5px;font-weight:700;color:#5A3FA6;}',
       '.wip-publish-status-done{color:#0F6B3F;}',
-      '.wip-needs-review{box-sizing:border-box;max-width:860px;margin:0 auto 24px;padding:16px 22px;',
-      'border-radius:10px;border:1px solid #F0C67A;border-left:5px solid #B8873F;background:#FEF3C7;',
-      'font-family:"Segoe UI",sans-serif;}',
-      '.wip-needs-review .wnr-head{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#7A5A1E;margin-bottom:8px;}',
-      '.wip-needs-review .wnr-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;',
-      'padding:0 6px;border-radius:11px;background:#B8873F;color:#fff;font-size:12px;font-weight:700;}',
-      '.wip-needs-review ul{margin:0;padding-left:20px;}',
-      '.wip-needs-review li{font-size:13px;color:#5A4315;line-height:1.7;}',
-      '.wip-needs-review a{color:#7A5A1E;font-weight:700;text-decoration:none;}',
-      '.wip-needs-review a:hover{text-decoration:underline;}',
-      '.wip-needs-review .wnr-clear{font-size:13px;color:#1B7A4C;font-weight:600;}',
-      '.item-row.wip-row-needs-action{box-shadow:inset 4px 0 0 #B8873F;}'
+      '.wip-ladder-card{box-sizing:border-box;max-width:800px;background:var(--surface,#fff);border:1px solid var(--border,#DDE3EE);border-radius:10px;',
+      'padding:14px 22px 16px;margin:20px auto 0;font-family:"Segoe UI",sans-serif;}',
+      '.wip-ladder-eyebrow{font-family:Consolas,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--lgray,#888);margin-bottom:9px;}',
+      '.wip-ladder-steps{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px;}',
+      '.wip-ladder-step{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;white-space:nowrap;color:var(--lgray,#888);}',
+      '.wip-ladder-step.is-passed{color:#1B7A4C;}',
+      '.wip-ladder-step.is-current{color:var(--navy,#1B4F8A);font-weight:700;}',
+      '.wip-ladder-dot{font-size:11px;line-height:1;}',
+      '.wip-ladder-arrow{color:var(--border,#DDE3EE);font-size:13px;margin:0 6px;}',
+      '.wip-ladder-arrow.is-passed{color:#1B7A4C;}',
+      '.wip-ladder-note{font-size:11.5px;color:var(--lgray,#888);font-style:italic;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border,#DDE3EE);}',
+      '.wip-vote-head-pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}',
+      '.wip-stage-pill{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;',
+      'color:var(--navy,#1B4F8A);background:var(--navy-l,#EEF3FA);border-radius:3px;padding:4px 9px;white-space:nowrap;}'
     ].join('');
     document.head.appendChild(style);
   }
 
+  var SIGNIN_MSG = 'Your sign-in has expired. Reload the page and vote again.';
   function api(path, opts) {
     return fetch(path, Object.assign({ credentials: 'same-origin' }, opts || {})).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
+      if (res.status === 401 || res.status === 403 || res.redirected) throw new Error(SIGNIN_MSG);
+      if (!res.ok) throw new Error('Not saved (server error ' + res.status + '). Try again in a moment.');
+      return res.json().catch(function () { throw new Error(SIGNIN_MSG); });
     });
+  }
+
+  // A short message on the card after a vote (Tim, Oct 9, 2026): "Saved", the
+  // round-1 completion, or why it failed. Cleared after a few seconds.
+  var flash = {};
+  function setFlash(itemId, text, isErr) {
+    flash[itemId] = { text: text, err: !!isErr };
+    renderAll();
+    setTimeout(function () { if (flash[itemId] && flash[itemId].text === text) { delete flash[itemId]; renderAll(); } }, isErr ? 9000 : 5000);
   }
 
   function statusLine(reviewerName, raw) {
@@ -121,17 +154,36 @@
     mount.classList.add('wip-vote-card');
     var meta = DECISION_META[itemData.decision] || DECISION_META.pending;
     var myVote = identity === 'Tim' ? itemData.tim : identity === 'GiGi' ? itemData.gigi : null;
+    var stage = mount.getAttribute('data-stage');
 
     var html = '';
     html += '<div class="wip-vote-head">';
     html += '<span class="wip-vote-eyebrow">WIP Review</span>';
-    html += '<span class="wip-vote-pill" style="color:' + meta.fg + ';background:' + meta.bg + '">' + meta.label + '</span>';
+    html += '<div class="wip-vote-head-pills">';
+    // The Development Stage badge always shows — it's the same value as the
+    // catalog's Stage column. The decision pill only shows when it carries
+    // real news (a plain "Pending Review" just restates what the Document
+    // Status stepper below already says with its current-step highlight).
+    if (stage) {
+      html += '<span class="wip-stage-pill">' + escapeHtml(stage) + '</span>';
+    }
+    if (itemData.decision !== 'pending') {
+      html += '<span class="wip-vote-pill" style="color:' + meta.fg + ';background:' + meta.bg + '">' + meta.label + '</span>';
+    }
+    html += '</div>';
     html += '</div>';
     html += '<div class="wip-vote-status-row">' + statusLine('Tim', itemData.tim) + statusLine('GiGi', itemData.gigi) + '</div>';
+    var concept = (itemData.history || []).filter(function (h) { return h.label === 'concept-agreed'; }).pop();
+    var textOk = (itemData.history || []).some(function (h) { return h.label === 'text-approved'; });
+    if (itemData.round === 2 && concept && !textOk) {
+      html += '<div class="wip-vote-round">Concept agreed ' + fmtDate(concept.resolvedAt) + '. This round is the final text, so both votes started fresh.</div>';
+    }
+    if (flash[itemId]) html += '<div class="wip-vote-flash' + (flash[itemId].err ? ' is-err' : '') + '">' + escapeHtml(flash[itemId].text) + '</div>';
 
     if (identity) {
+      var roundLabel = itemData.round === 2 ? 'the final text' : 'the concept/direction';
       html += '<div class="wip-vote-controls">';
-      html += '<div class="wip-vote-prompt">Your review, ' + identity + ':</div>';
+      html += '<div class="wip-vote-prompt">Your review, ' + identity + ' — voting on ' + roundLabel + ':</div>';
       html += '<div class="wip-vote-buttons">';
       ['approve', 'revise', 'park', 'deny'].forEach(function (c) {
         var sel = myVote && myVote.choice === c ? ' is-selected' : '';
@@ -197,6 +249,46 @@
     }
   }
 
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+    catch (e) { return ''; }
+  }
+
+  function renderDocLadderMount(mount, itemId, itemData) {
+    mount.classList.add('wip-ladder-card');
+    var currentIndex = DOC_LADDER_INDEX[itemData.docStatus];
+    if (currentIndex == null) currentIndex = 0;
+
+    var html = '<div class="wip-ladder-eyebrow">Document Status</div>';
+    html += '<div class="wip-ladder-steps">';
+    DOC_LADDER_STEPS.forEach(function (step, idx) {
+      if (idx > 0) {
+        var arrowState = idx <= currentIndex ? 'is-passed' : 'is-future';
+        html += '<span class="wip-ladder-arrow ' + arrowState + '">&rarr;</span>';
+      }
+      var state = idx < currentIndex ? 'is-passed' : (idx === currentIndex ? 'is-current' : 'is-future');
+      var dot = idx < currentIndex ? '&#10003;' : (idx === currentIndex ? '&#9679;' : '&#9675;');
+      html += '<span class="wip-ladder-step ' + state + '"><span class="wip-ladder-dot">' + dot + '</span><span>' + escapeHtml(step.label) + '</span></span>';
+    });
+    html += '</div>';
+
+    var history = itemData.history || [];
+    var conceptEntry = history.filter(function (h) { return h.label === 'concept-agreed'; }).pop();
+    var textEntry = history.filter(function (h) { return h.label === 'text-approved'; }).pop();
+    var noteParts = [];
+    if (conceptEntry) noteParts.push('Concept agreed ' + fmtDate(conceptEntry.resolvedAt));
+    if (textEntry) {
+      noteParts.push('text approved ' + fmtDate(textEntry.resolvedAt));
+    } else if (itemData.round >= 2 && itemData.docStatus === 'concept-agreed') {
+      noteParts.push('now reviewing the final text');
+    }
+    if (noteParts.length) {
+      html += '<div class="wip-ladder-note">' + noteParts.join(' · ') + '.</div>';
+    }
+
+    mount.innerHTML = html;
+  }
+
   function renderHubBadge(span, itemData) {
     var meta = DECISION_META[itemData.decision] || DECISION_META.pending;
     span.textContent = meta.label;
@@ -205,70 +297,22 @@
     span.style.background = meta.bg;
   }
 
-  // Decisions where the item is still actively awaiting a reviewer's call —
-  // settled states (approve, deny, park, pending-publish, published) don't count.
-  var ACTIONABLE_DECISIONS = { pending: true, revise: true, discuss: true };
-
-  function itemLinkFromRow(tr) {
-    var htmlLink = tr.querySelector('.fmt-links a[href$=".html"]');
-    if (htmlLink) return { href: htmlLink.getAttribute('href'), text: tr.querySelector('.item-title a') ? tr.querySelector('.item-title a').textContent : htmlLink.textContent };
-    var titleLink = tr.querySelector('.item-title a');
-    if (titleLink) return { href: titleLink.getAttribute('href'), text: titleLink.textContent };
-    return null;
-  }
-
-  function renderNeedsReview() {
-    var mount = document.querySelector('[data-wip-needs-review-mount]');
-    if (!mount) return;
-    var statusSpans = document.querySelectorAll('[data-wip-status]');
-    if (!statusSpans.length) { mount.innerHTML = ''; return; }
-
-    var pending = [];
-    statusSpans.forEach(function (span) {
-      var itemId = span.getAttribute('data-wip-status');
-      var itemData = latestItems[itemId];
-      if (!itemData || !ACTIONABLE_DECISIONS[itemData.decision]) return;
-      var tr = span.closest('tr');
-      // Only count it as "needs your review" when you specifically haven't voted yet —
-      // if you already have (any choice), it's not on you, even while still pending overall.
-      var myVote = identity === 'Tim' ? itemData.tim : identity === 'GiGi' ? itemData.gigi : null;
-      if (myVote) return;
-      if (tr) tr.classList.add('wip-row-needs-action');
-      var link = tr ? itemLinkFromRow(tr) : null;
-      pending.push({ itemId: itemId, link: link });
-    });
-
-    if (!identity) { mount.innerHTML = ''; return; }
-
-    if (!pending.length) {
-      mount.innerHTML = '<div class="wip-needs-review"><div class="wnr-head" style="color:#1B7A4C;">' +
-        '<span class="wnr-clear">Nothing waiting on you, ' + escapeHtml(identity) + ' — you\'re caught up.</span></div></div>';
-      return;
-    }
-
-    var items = pending.map(function (p) {
-      var label = p.link ? escapeHtml(p.link.text) : escapeHtml(p.itemId);
-      return p.link ? '<li><a href="' + escapeHtml(p.link.href) + '">' + label + '</a></li>' : '<li>' + label + '</li>';
-    }).join('');
-
-    mount.innerHTML = '<div class="wip-needs-review">' +
-      '<div class="wnr-head"><span class="wnr-count">' + pending.length + '</span> ' +
-      'waiting on ' + escapeHtml(identity) + '’s review</div>' +
-      '<ul>' + items + '</ul></div>';
-  }
-
   function renderAll() {
     document.querySelectorAll('[data-wip-vote-mount]').forEach(function (mount) {
       var itemId = mount.getAttribute('data-item');
       var itemData = latestItems[itemId];
       if (itemData) renderVoteMount(mount, itemId, itemData);
     });
+    document.querySelectorAll('[data-wip-docladder-mount]').forEach(function (mount) {
+      var itemId = mount.getAttribute('data-item');
+      var itemData = latestItems[itemId];
+      if (itemData) renderDocLadderMount(mount, itemId, itemData);
+    });
     document.querySelectorAll('[data-wip-status]').forEach(function (span) {
       var itemId = span.getAttribute('data-wip-status');
       var itemData = latestItems[itemId];
       if (itemData) renderHubBadge(span, itemData);
     });
-    renderNeedsReview();
   }
 
   function loadAll() {
@@ -288,9 +332,10 @@
       body: JSON.stringify({ itemId: itemId, choice: choice })
     }).then(function (res) {
       latestItems[itemId] = res.item;
-      renderAll();
+      setFlash(itemId, 'Saved.');
     }).catch(function (e) {
       console.error('wip-vote-widget: vote failed', e);
+      setFlash(itemId, e.message, true);
     });
   }
 
@@ -310,6 +355,7 @@
       }
     }).catch(function (e) {
       console.error('wip-vote-widget: note save failed', e);
+      setFlash(itemId, e.message, true);
     });
   }
 
@@ -340,7 +386,7 @@
   }
 
   function init() {
-    var hasWork = document.querySelector('[data-wip-vote-mount]') || document.querySelector('[data-wip-status]');
+    var hasWork = document.querySelector('[data-wip-vote-mount]') || document.querySelector('[data-wip-status]') || document.querySelector('[data-wip-docladder-mount]');
     if (!hasWork) return;
     injectStyles();
     loadAll().finally(function () {
