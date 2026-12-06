@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate"><head><meta charset="UTF-8"><meta name="google" content="notranslate"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[DRAFT] Role Mapping Step 3 — Sketch</title>
+<style>
+:root{--navy:#1B4F8A;--navy-d:#0D2D4F;--dark:#0D1B2A;--gray:#444;--lgray:#6B7A90;--faint:#A9B4C4;--bg:#F4F6FB;--border:#DDE3EE;--amber:#8A5A00;--amberbg:#FEF3C7;--red:#991B1B;--redbg:#FEE2E2;--green:#166534;--greenbg:#DCFCE7;--purple:#5B3C9A;--purplebg:#EDE7F6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--dark);padding-bottom:60px}
+.sk{background:#FEF3C7;border-bottom:2px solid #B8873F;color:#7A5A1E;font-size:12.5px;text-align:center;padding:9px 16px}
+.sk a{color:#7A5A1E;font-weight:600}
+.wrap{max-width:1300px;margin:0 auto;padding:18px 16px;display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.side{flex:0 1 350px;min-width:270px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+.side h1{font-family:Georgia,serif;font-size:21px;color:var(--navy-d);line-height:1.3;margin-bottom:8px}
+.side p,.side li{font-size:12.5px;color:var(--gray);line-height:1.6}
+.side p{margin-bottom:10px}.side ul{margin:0 0 10px 18px}.side li{margin-bottom:4px}
+.side h5{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--lgray);margin:16px 0 6px}
+.stack{display:flex;flex-direction:column;gap:6px}
+.btn{font:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:6px;border:1px solid #C6D8EE;background:#fff;color:var(--navy-d);cursor:pointer;text-align:left;line-height:1.4}
+.btn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn .bs{display:block;font-weight:400;font-size:11.5px;opacity:.85}
+.tog{display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--gray);cursor:pointer;margin-bottom:4px}
+.main{flex:1;min-width:340px}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.card h3{font-size:14.5px;color:var(--navy-d);margin-bottom:3px;font-weight:600}
+.card h4{font-size:12.5px;color:var(--navy-d);margin:14px 0 6px;font-weight:600}
+.sub{font-size:12px;color:var(--lgray);line-height:1.5;margin-bottom:10px}
+.lede{font-size:13px;line-height:1.6;color:var(--gray)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.pane{border:1px solid #E6EBF3;border-radius:8px;padding:10px 12px;background:#F8FAFD}
+.pane .lbl{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lgray);font-weight:600;margin-bottom:6px}
+.arow .an{font-size:13px;font-weight:600;color:var(--navy-d)}
+.arow .acc{font-size:12.5px;margin-top:3px}
+.code{font-family:Consolas,monospace;font-size:12px;color:var(--lgray);white-space:nowrap}
+.cr{font-size:11px;color:var(--lgray)}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+.t th{text-align:left;font-size:10.5px;color:var(--lgray);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
+.t td{padding:5px 6px;border-bottom:1px solid #EEF1F6;vertical-align:top;line-height:1.45}
+.t td.r{text-align:right;white-space:nowrap}
+.chip{display:inline-block;font-size:10.5px;font-weight:600;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.c-hold{background:var(--redbg);color:var(--red)}.c-flag{background:var(--amberbg);color:var(--amber)}.c-ok{background:var(--greenbg);color:var(--green)}
+.c-diff{background:var(--purplebg);color:var(--purple)}.c-ins{background:#E5EAF2;color:#374151}
+.cons{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;color:#fff;margin-left:6px;vertical-align:1px}
+.verdict{margin-top:10px;border-left:4px solid var(--navy);background:#EEF3FA;padding:8px 11px;border-radius:6px;font-size:12.5px;line-height:1.55}
+.verdict.hold{border-left-color:#B91C1C;background:#FFF5F5}.verdict.flag{border-left-color:#B8873F;background:#FFFBEB}
+.flagline{font-size:12px;line-height:1.5;color:var(--amber);background:#FFFBEB;border:1px solid #F0C67A;border-radius:6px;padding:6px 9px;margin-top:8px}
+ul.why{margin:6px 0 0 18px;font-size:12.5px;line-height:1.6;color:var(--gray)}
+.dec{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.dec .dh{font-size:13px;font-weight:600;color:var(--navy-d);margin-bottom:4px}
+.dec .dh .id{font-family:Consolas,monospace;font-size:11.5px;color:#fff;background:#B8873F;border-radius:4px;padding:1px 6px;margin-right:6px}
+.dec p{font-size:12.5px;line-height:1.6;color:var(--gray);margin-bottom:4px}
+.dec .rec{font-size:12.5px;line-height:1.6;color:var(--dark)}
+.dec .rec b{color:var(--navy-d)}
+.rule{border:1px solid #F0C67A;background:#FFFDF5;border-radius:8px;padding:12px 14px}
+.rule p,.rule li{font-size:12.5px;line-height:1.6;color:var(--dark)}.rule ul{margin:4px 0 8px 18px}.rule p{margin-bottom:6px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.tile{background:#F8FAFD;border:1px solid #E6EBF3;border-radius:8px;padding:8px 10px}
+.tile b{display:block;font-size:19px;color:var(--navy-d)}.tile span{font-size:11.5px;color:var(--lgray);line-height:1.35;display:block}
+.tile.hold b{color:var(--red)}
+.err{background:#FBEAEA;color:var(--red);border-radius:8px;padding:14px 16px;font-size:13px}
+.hl td{background:#F3EEFB}
+</style>
+</head><body>
+<div class="sk"><strong>Sketch</strong> · Role mapping step 3: what the organization&rsquo;s answers change in the Readiness Gate, the decision point records and Findings · read live from the sandbox · <a href="role_mapping_sketch.html">Step 1 sketch</a> · <a href="../sandbox/pcf7.html?org=abc-test-org">Sandbox</a> · <a href="index.html">Back to WIP hub</a></div>
+<div class="wrap">
+<div class="side">
+  <h1>Who holds the work, step 3</h1>
+  <p>Steps 1 and 2 are live: an organization walks its work in People &rarr; Who holds the work, and every view shows its titles in place of the catalog roles. So far that changes only the names on screen.</p>
+  <p>Step 3 makes the answers count. Where a role is held by someone other than its usual title, or nobody holds it, the Readiness Gate, the decision point records and Findings follow what the organization said rather than the catalog.</p>
+  <p>Each case below uses ABC Test Org&rsquo;s worked example from the walk (made-up titles), applied to the sandbox&rsquo;s live RACI and records. The last case adds one answer to the example, on 7.1.2.12, to show a High activity.</p>
+  <h5>Case</h5>
+  <div class="stack" id="cases"></div>
+  <h5>Show</h5>
+  <label class="tog"><input type="checkbox" id="showCat" checked onchange="render()"> The catalog role under each title</label>
+  <h5>What to decide</h5>
+  <p>Six points, each with my recommended answer, are at the bottom of the page. If you and GiGi agree with them, they are approved together and written into the business rules as BR-19 (proposed). Then I build step 3.</p>
+</div>
+<div class="main" id="main"><div class="card sub">Reading the sandbox&rsquo;s master data&hellip;</div></div>
+</div>
+<script>
+(function(){
+const SANDBOX='../sandbox/pcf7.html';
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const lstw=x=>x.length<2?x.join(''):x.slice(0,-1).join(', ')+' and '+x[x.length-1];
+function literalAfter(src,marker,open,close){
+  const i=src.indexOf(marker);if(i<0)return null;const s=src.indexOf(open,i);let depth=0;
+  for(let j=s;j<src.length;j++){const c=src[j];
+    if(c==='"'){j++;while(j<src.length&&src[j]!=='"'){if(src[j]==='\\')j++;j++;}continue;}
+    if(c==='/'&&src[j+1]==='/'){while(j<src.length&&src[j]!=='\n')j++;continue;}
+    if(c===open)depth++;else if(c===close){depth--;if(depth===0)return src.slice(s,j+1);}}
+  return null;}
+const lit=(src,name,o,c)=>{const t=literalAfter(src,'const '+name+' =',o,c);if(!t)throw new Error(name+' not found in the sandbox file');return (new Function('return '+t))();};
+
+function build(src){
+const PCF7=lit(src,'PCF7','{','}'),WR=lit(src,'WR_DATA','{','}'),RACI=lit(src,'ACTIVITY_RACI','{','}'),GDP=lit(src,'GDP_RECORDS','{','}');
+const ORG='ABC Test Org',HC={High:1,Critical:1},CO=['Low','Moderate','High','Critical'];
+const CC={Low:'#0072B2',Moderate:'#008460',High:'#9A6A00',Critical:'#C15500'};
+const NONE='~none',LET=['A','R','C'],LETN={A:'Accountable',R:'Responsible',C:'Consulted'};
+const acts=[];PCF7.groups.forEach(g=>g.l3.forEach(l3=>(l3.l4&&l3.l4.length?l3.l4:[l3]).forEach(x=>{if(WR[x.code]&&RACI[x.code])acts.push({code:x.code,name:x.name,cons:WR[x.code].cons});})));
+const ACT=Object.fromEntries(acts.map(a=>[a.code,a]));
+const star=x=>/\*$/.test(x);
+const SLOTS=Object.fromEntries(acts.map(a=>{const r=RACI[a.code];return [a.code,LET.flatMap(l=>[].concat(r[l]||[]).filter(x=>x&&!star(x)).map(x=>[l,x]))];}));
+
+/* ABC Test Org's worked example, exactly as the sandbox's "Load the worked example" writes it */
+const EX={'CHRO':['Chief People Officer'],'SVP Talent Management':['VP, Human Resources'],'VP People & Culture':['VP, Human Resources'],'Director of HR Ops':['HR Operations Director'],
+  'HRBP Manager':['Senior HR Business Partner','HR Business Partner'],'HR Generalist':['HR Generalist'],'Director of TA':['Talent Acquisition Manager'],'Recruiter':['Talent Acquisition Partner'],
+  'Compensation & Benefits Manager':['Total Rewards Manager'],'Compensation Analyst':['Total Rewards Manager'],'HRIS Analyst':['HRIS Specialist'],'Director of L&D':['Learning & Development Manager'],
+  'L&D Specialist':['Learning & Development Manager'],'Onboarding Coordinator':[NONE]};
+const BASE={};acts.forEach((a,i)=>SLOTS[a.code].forEach(([l,x])=>{const ts=EX[x];if(ts)BASE[a.code+'|'+l+'|'+x]=ts[i%ts.length];}));
+if('7.2.3.4|A|Director of TA' in BASE)BASE['7.2.3.4|A|Director of TA']='Talent Acquisition Partner';
+
+const CASES=[
+ {id:'diff',code:'7.2.3.4',t:'A different holder',s:'7.2.3.4, Critical: the Talent Acquisition Partner makes the call',add:{}},
+ {id:'high',code:'7.1.2.12',t:'Nobody holds a role on High work',s:'7.1.2.12, High: nobody here is the Compensation Analyst',add:{'7.1.2.12|R|Compensation Analyst':NONE}},
+ {id:'mod',code:'7.3.1.1',t:'Nobody holds a role below High',s:'7.3.1.1, Moderate: no Onboarding Coordinator',add:{}},
+ {id:'acc',code:'7.3.1.3',t:'Nobody is Accountable',s:'7.3.1.3, Low: the Accountable role is answered nobody here',add:{}}];
+let CASE=CASES[0];
+
+/* The role map the answers build (same reading as the sandbox's step 2) */
+function derive(A){const per={};
+  Object.entries(A).forEach(([k,t])=>{const role=k.split('|')[2];const v=per[role]=per[role]||{n:0,none:0,t:{}};v.n++;if(t===NONE)v.none++;else v.t[t]=(v.t[t]||0)+1;});
+  const map={},usual={};Object.entries(per).forEach(([role,v])=>{const named=v.n-v.none;map[role]=Object.entries(v.t).filter(([t,n])=>named&&n/named>=.25).sort((a,b)=>b[1]-a[1]).map(([t])=>t);usual[role]=named>=3?map[role]:null;});
+  return {per,map,usual,unknown:Object.keys(per).filter(r=>per[r].n===per[r].none)};}
+const isDiff=(D,role,t)=>t&&t!==NONE&&D.usual[role]&&!D.usual[role].includes(t);
+const roleTitle=(D,role)=>star(role)?role:D.per[role]&&D.per[role].n===D.per[role].none?null:(D.map[role]&&D.map[role].length?D.map[role].join(' / '):role);
+
+/* One activity at the organization: each slot's holder, and what the gate and the record make of it */
+function atOrg(A,D,code,started){const a=ACT[code],r=RACI[code],out={a,slots:[],xR:((r.x||{}).R||[]).slice()};
+  SLOTS[code].forEach(([l,role])=>{const t=A[code+'|'+l+'|'+role];
+    const kind=!t?'open':t===NONE?'none':isDiff(D,role,t)?'diff':'usual';out.slots.push({l,role,t,kind});});
+  const hc=!!HC[a.cons],req=out.slots.filter(s=>s.l!=='C');
+  out.req=req.map(s=>{let st,chip;
+    if(s.kind==='none'){st=hc?'Nobody here: holds the gate until the organization names who does this work.':'Nobody here: flagged; below High it does not hold the gate.';chip=hc?['hold','Holds']:['flag','Flagged'];}
+    else if(s.kind==='open'){st=started&&hc?'Not yet mapped: holds the gate until it is answered.':'Not yet mapped: the catalog role stands for now.';chip=started&&hc?['hold','Holds']:['flag','Open'];}
+    else if(s.kind==='diff'){st='Different holder: needs its own readiness record, keyed &ldquo;'+esc(s.t)+' as '+esc(s.role)+'&rdquo;. Until it has one, this role&rsquo;s finding is Insufficient Evidence'+(hc?', which holds the gate under BR-16.':'.');chip=['diff','Own record'];}
+    else{st='Usual holder: the record kept under &ldquo;'+esc(s.role)+'&rdquo; carries over.';chip=['ok','Carries over'];}
+    return Object.assign({st,chip},s);});
+  // A title holding two different catalog roles on one activity keeps one record per role, as for a split title.
+  const held={};req.forEach(s=>{if(s.t&&s.t!==NONE){const h=held[s.t]=held[s.t]||{};h[s.role]=h[s.role]||LETN[s.l]+' ('+s.role+')';}});
+  out.twice=Object.entries(held).map(([t,h])=>[t,Object.values(h)]).filter(([t,L])=>L.length>1);
+  out.hold=out.req.some(s=>s.chip[0]==='hold')||hc&&out.req.some(s=>s.kind==='diff');
+  out.flag=!out.hold&&out.req.some(s=>s.chip[0]==='flag'||s.kind==='diff');
+  const aSlot=out.slots.find(s=>s.l==='A');out.noAnchor=aSlot&&aSlot.kind==='none';out.aSlot=aSlot;
+  return out;}
+
+const showCat=()=>document.getElementById('showCat').checked;
+const who=(s,D)=>s.kind==='none'?'<span class="chip c-hold">Nobody here</span>':s.kind==='open'?'<span class="chip c-flag">Not yet mapped</span>':esc(s.t)+(showCat()?'<div class="cr">as '+esc(s.role)+'</div>':'');
+const consChip=c=>'<span class="cons" style="background:'+CC[c]+'">'+c+'</span>';
+
+function workPane(o,D){const a=o.a,r=RACI[a.code],s=o.aSlot;
+  const cat='<div class="pane"><div class="lbl">Reference Model (catalog)</div><div class="arow"><div class="an"><span class="code">'+a.code+'</span> '+esc(a.name)+consChip(a.cons)+'</div><div class="acc">Accountable: '+esc(r.A)+'</div><div class="acc cr">Responsible: '+esc(r.R.concat((r.x||{}).R||[]).join(', ')||'none named')+'</div></div></div>';
+  const R=o.slots.filter(x=>x.l==='R').map(x=>x.kind==='none'?'nobody here ('+esc(x.role)+')':x.kind==='open'?esc(x.role)+' (not yet mapped)':esc(x.t)).concat(o.xR.map(esc));
+  const org='<div class="pane"><div class="lbl">'+ORG+' (step 3)</div><div class="arow"><div class="an"><span class="code">'+a.code+'</span> '+esc(a.name)+consChip(a.cons)+'</div><div class="acc">Accountable: '+(s.kind==='none'?'<span class="chip c-hold">Nobody here</span> <span class="cr">('+esc(s.role)+')</span>':esc(s.t)+(s.kind==='diff'?' <span class="chip c-diff">Different holder</span>':''))+'</div><div class="acc cr">Responsible: '+(R.join(', ')||'none named')+'</div></div></div>';
+  return '<div class="cols">'+cat+org+'</div>';}
+
+function gatePane(o){const a=o.a,hc=!!HC[a.cons];
+  let h='<table class="t"><tr><th>Slot</th><th>Held by</th><th>Readiness record</th><th></th></tr>'+o.req.map(s=>'<tr'+(s.kind==='diff'?' class="hl"':'')+'><td>'+LETN[s.l]+'</td><td>'+who(s)+'</td><td>'+s.st+'</td><td><span class="chip c-'+s.chip[0]+'">'+s.chip[1]+'</span></td></tr>').join('')+
+    o.xR.map(x=>'<tr><td>Responsible</td><td>'+esc(x)+(showCat()?'<div class="cr">outside the catalog</div>':'')+'</td><td>Outside the catalog, so not part of the walk; assessed as today.</td><td><span class="chip c-ok">As today</span></td></tr>').join('')+'</table>';
+  if(o.twice.length)h+='<div class="flagline" style="color:var(--navy-d);background:#EEF3FA;border-color:#C6D8EE">'+o.twice.map(([t,L])=>esc(t)+' holds '+lstw(L))+'. Deciding and doing the work are assessed separately, so the title has a record for each role, as a split title does.</div>';
+  const why=o.hold?'The gate holds: '+(hc?'this is '+a.cons+' work, and ':'')+'the role map leaves '+(o.req.some(s=>s.kind==='none')?'a required role with nobody holding it':o.req.some(s=>s.kind==='open')?'a required role not yet mapped':'a different holder with no readiness record yet')+'. The other Readiness Gate checks run as today.'
+    :o.flag?'Flagged, not held: below High each role&rsquo;s finding stands on its own (BR-16), so the role map is shown to the assessor and counted in Findings.':'Nothing in the role map holds or flags this step.';
+  return h+'<div class="verdict '+(o.hold?'hold':o.flag?'flag':'')+'">'+why+'</div>';}
+
+function recordPane(o,D){const a=o.a,g=GDP[a.code];
+  if(!g)return '<p class="lede">'+a.code+' has no decision point record: it is not a control point in the Reference Model, so only the Readiness Gate and Findings change.</p>';
+  const s=o.aSlot,rows=[];
+  rows.push(['Owner',s.kind==='none'?'<span class="chip c-hold">Missing</span> nobody here holds '+esc(s.role)+', so the record has no owner':esc(s.t)+(s.kind==='diff'?' <span class="chip c-diff">Different holder</span>':'')+(showCat()?'<div class="cr">as '+esc(s.role)+'</div>':'')]);
+  (g.esc||[]).forEach((e,i)=>{const [cond,role,...w]=e;const t=roleTitle(D,role);
+    rows.push([i?'':'Escalation path',esc(cond)+' &rarr; '+(t?esc(t):'<span class="chip c-hold">Nobody here</span> ('+esc(role)+')')+(showCat()&&t&&t!==role?' <span class="cr">('+esc(role)+')</span>':'')+(w.length?', with '+w.map(x=>{const y=roleTitle(D,x);return y?esc(y):'nobody here ('+esc(x)+')';}).join(', '):'')]);});
+  if(g.trigger)rows.push(['Trigger',esc(g.trigger)]);
+  rows.push(['Status',g.status==='approved'?'Approved':'Proposed (awaiting Tim and GiGi)']);
+  let h='<table class="t">'+rows.map(([k,v])=>'<tr><td style="width:120px;color:var(--lgray)">'+k+'</td><td>'+v+'</td></tr>').join('')+'</table>';
+  const notes=[];
+  if(s.kind==='diff')notes.push('The escalation path was written for '+esc(s.role)+'&rsquo;s reporting line ('+esc(g.escNote||'')+'). Here '+esc(s.t)+' holds the decision, usually '+esc(D.usual[s.role].join(', '))+'&rsquo;s job, so '+ORG+' confirms the path still fits. Flagged on the record and in Findings; it is not a missing field, and the reference record is unchanged.');
+  if(s.kind==='none')notes.push('No owner means no Human Accountability Anchor for this activity at '+ORG+' (BR-09). Findings counts the record as missing a required field at any Consequence of Error, until the organization names who answers for the outcome.');
+  (g.esc||[]).forEach(e=>[e[1]].concat(e.slice(2)).forEach(x=>{if(!roleTitle(D,x))notes.push('The escalation goes to '+esc(x)+', and nobody here holds that role: the path needs a role that exists at '+ORG+'.');}));
+  return h+notes.map(n=>'<div class="flagline">'+n+'</div>').join('');}
+
+function findings(A,D,started){const L=acts.map(a=>atOrg(A,D,a.code,started)),all=acts.flatMap(a=>SLOTS[a.code].map(([l,x])=>a.code+'|'+l+'|'+x));
+  const answered=all.filter(k=>A[k]).length;
+  const noneHC=L.filter(o=>HC[o.a.cons]&&o.req.some(s=>s.kind==='none')),noneLo=L.filter(o=>!HC[o.a.cons]&&o.req.some(s=>s.kind==='none'));
+  const noA=L.filter(o=>o.noAnchor),diffs=L.filter(o=>o.slots.some(s=>s.kind==='diff')),diffHC=diffs.filter(o=>HC[o.a.cons]);
+  const held=L.filter(o=>o.hold),recs=L.filter(o=>GDP[o.a.code]&&(o.aSlot.kind==='diff'||o.aSlot.kind==='none'));
+  const list=x=>x.map(o=>'<span class="code">'+o.a.code+'</span>').join(', ')||'none';
+  const tile=(n,s,c)=>'<div class="tile'+(c?' '+c:'')+'"><b>'+n+'</b><span>'+s+'</span></div>';
+  return '<div class="tiles">'+tile(answered+' / '+all.length,'roles answered')+tile(D.unknown.length,'Unknown roles')+tile(diffs.length,'different holders')+tile(held.length,'gates held by the role map',held.length?'hold':'')+'</div>'+
+   '<table class="t"><tr><th>Role map check</th><th class="r">Count</th><th>Activities</th></tr>'+
+   [['Unknown roles: answered nobody here everywhere',D.unknown.length,esc(D.unknown.join(', '))||'none'],
+    ['High or Critical with a required role nobody holds (holds the gate)',noneHC.length,list(noneHC)],
+    ['Below High with a required role nobody holds (flagged)',noneLo.length,list(noneLo)],
+    ['Nobody Accountable: no anchor (a decision point record there is missing its owner)',noA.length,list(noA)],
+    ['Different holders on High or Critical work',diffHC.length,list(diffHC)],
+    ['Decision point records whose owner differs or is missing',recs.length,list(recs)]].map(([k,n,v])=>'<tr><td>'+k+'</td><td class="r">'+n+'</td><td>'+v+'</td></tr>').join('')+'</table>'+
+   '<div class="sub" style="margin-top:8px">On the Readiness dashboard, a square held by the role map shows as held, with the reason in its hover note. Open slots appear only while the walk is unfinished; this example has none.</div>';}
+
+const DECS=[
+ ['D1','A different holder becomes the organization&rsquo;s own RACI for that activity','<b>Recommended:</b> yes. Work, People&rsquo;s counts, the Readiness Gate and the decision point owner follow the organization&rsquo;s answer; the catalog&rsquo;s RACI stays shared and unchanged. (Tim agreed this direction on Nov 17; this is GiGi&rsquo;s confirmation.)'],
+ ['D2','Readiness records follow the holder','<b>Recommended:</b> a record kept under a catalog role carries over wherever its usual title holds that role. A different holder needs its own record (&ldquo;Talent Acquisition Partner as Director of TA&rdquo;), and is Insufficient Evidence until it has one, so on High or Critical work BR-16 already holds the gate. A title holding two catalog roles keeps one record per role, on one activity as for a split title across the organization (as agreed for the step 1 sketch).'],
+ ['D3','&ldquo;Nobody here&rdquo; on an Accountable or Responsible role','<b>Recommended:</b> on High or Critical work it holds the gate until the organization names who does the work; below High it is flagged and does not hold. A Consulted role answered nobody here is flagged only, since Consulted roles are outside the readiness roll-up.'],
+ ['D4','Nobody Accountable','<b>Recommended:</b> at any Consequence of Error, an Accountable role answered nobody here leaves the activity with no anchor (BR-09). Findings lists it, and its decision point record counts the owner as a missing required field.'],
+ ['D5','Roles not yet answered','<b>Recommended:</b> before an organization starts the walk, the catalog roles stand and nothing holds (the banner asks them to start). Once the walk has started, an unanswered Accountable or Responsible role on High or Critical work holds the gate as &ldquo;not yet mapped&rdquo;, so no high-stakes readiness finding rests on an assumed holder (GiGi&rsquo;s reality test, GR-022).'],
+ ['D6','Decision point records and Findings','<b>Recommended:</b> where the owner is a different holder, the record shows the title and flags the escalation path for the organization to confirm; it is not a missing field, and the reference record is untouched. Escalation to a role nobody holds is flagged too. Findings gets the role map check shown above, and the Readiness dashboard shows squares held by the role map as held.']];
+const RULE='<p><b>BR-19 &middot; Who the gate assesses at an organization</b> <span class="cr">(Human readiness &middot; proposed &middot; GR-022, GR-012)</span></p>'+
+ '<p>At an organization that has started its walk, the Readiness Gate assesses the roles as the organization holds them, not as the catalog names them:</p><ul>'+
+ '<li>A role held by its usual title keeps its readiness record. A different holder needs its own record and is Insufficient Evidence until it has one. A title holding two catalog roles keeps one record for each.</li>'+
+ '<li>On High or Critical work, a required role (Accountable or Responsible) that nobody holds, or that is not yet answered, holds the gate. Below High it is flagged and does not hold.</li>'+
+ '<li>An Accountable role that nobody holds leaves the activity with no anchor at any rating; its decision point record is missing its owner.</li></ul>'+
+ '<p>Before the walk starts, the catalog roles stand.</p>';
+
+function render(){
+  const A=Object.assign({},BASE,CASE.add),D=derive(A),o=atOrg(A,D,CASE.code,true),a=o.a;
+  document.getElementById('cases').innerHTML=CASES.map(c=>'<button class="btn'+(c===CASE?' on':'')+'" onclick="pick(\''+c.id+'\')">'+c.t+'<span class="bs">'+esc(c.s)+'</span></button>').join('');
+  const intro={diff:'In the walk, '+ORG+' said the Talent Acquisition Partner, not the Talent Acquisition Manager, makes the final select-or-reject call. The Talent Acquisition Manager holds Director of TA everywhere else, so this is a different holder on Critical work.',
+   high:'The added answer says nobody at '+ORG+' is the Compensation Analyst on benefits planning. On High work the gate needs every required role, so it holds until '+ORG+' names who does the analysis (most likely the Total Rewards Manager, answered in that slot).',
+   mod:ORG+' has no Onboarding Coordinator: the role is answered nobody here on all three of its activities, so it is an Unknown role. On this Moderate activity it is the Responsible role.',
+   acc:'The Onboarding Coordinator is Accountable and Responsible here, and nobody at '+ORG+' holds it. The activity is Low, so the gate is not held, but no one answers for the outcome.'}[CASE.id];
+  document.getElementById('main').innerHTML=
+   '<div class="card"><h3><span class="code">'+a.code+'</span> '+esc(a.name)+consChip(a.cons)+'</h3><p class="lede" style="margin-top:6px">'+intro+'</p></div>'+
+   '<div class="card"><h3>Work view</h3><div class="sub">Step 2 already shows the usual titles. Step 3 shows who holds the work on this activity.</div>'+workPane(o,D)+'</div>'+
+   '<div class="card"><h3>Readiness Gate &middot; role readiness</h3><div class="sub">The roles the gate assesses for this activity&rsquo;s next step, as '+ORG+' holds them.</div>'+gatePane(o)+'</div>'+
+   '<div class="card"><h3>Decision point record</h3><div class="sub">The record&rsquo;s written fields are reference data and stay as they are; the owner and the roles in them are read through the organization&rsquo;s answers.</div>'+recordPane(o,D)+'</div>'+
+   '<div class="card"><h3>Findings &middot; role map check</h3><div class="sub">Across all '+acts.length+' activities, for the answers in this case.</div>'+findings(A,D,true)+'</div>'+
+   '<div class="card"><h3>What to decide</h3><div class="sub">Each point carries my recommended answer, so one approval covers all six if you and GiGi agree. A &ldquo;not this one&rdquo; on any point is easy to work around: each changes one part of the build.</div>'+
+     DECS.map(([id,t,r])=>'<div class="dec"><div class="dh"><span class="id">'+id+'</span>'+t+'</div><div class="rec">'+r+'</div></div>').join('')+
+     '<h4>Written into the business rules on approval</h4><div class="rule">'+RULE+'</div></div>';
+}
+window.pick=id=>{CASE=CASES.find(c=>c.id===id);render();window.scrollTo({top:0});};
+window.render=render;render();
+}
+fetch(SANDBOX,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(build)
+ .catch(e=>{document.getElementById('main').innerHTML='<div class="err">Could not read the master data from Sandbox 7.0 ('+esc(e.message)+'). Open the <a href="../sandbox/pcf7.html">sandbox</a> instead.</div>';});
+})();
+</script>
+</body></html>
