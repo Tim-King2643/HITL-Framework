@@ -784,7 +784,7 @@ window.REQUIREMENTS = [
  {
   "id": "GR-029",
   "title": "Exception Escalation Effect",
-  "progress": "Designed",
+  "progress": "Built",
   "category": "Data Model",
   "group": "Human Impact & Readiness",
   "priority": "Medium",
@@ -799,21 +799,21 @@ window.REQUIREMENTS = [
   "spec_doc": "Working_Relationship_Progression_Methodology.docx",
   "spec_section": "Section 9, Known Open Constructs",
   "wip_item": null,
-  "next_action": "Tim and GiGi decide the measures for GR-029 and GR-030 (one decision, here).",
+  "next_action": "Tim and GiGi accept the built measures (one decision, covering GR-030 too); then the People view's High and Critical exceptions setting is retired, since BR-07 settles routing.",
   "decision": {
-   "id": "measures",
-   "type": "design",
-   "question": "Approve the first measures for the Exception Escalation Effect (GR-029) and Accountability Concentration (GR-030), and route High and Critical exceptions to the Accountable role.",
-   "summary": "Each role shows the High or Critical share of the work still left to a person, against today (GR-029), and the activities it is answerable for with no person in the instance, against its Accountable count (GR-030). Both are computed from the reference and, once assessed, from each organization's records. Stress test: docs/wip/stress_tests/exception_load_sketch.html."
+    "id": "measures-accept",
+    "type": "accept",
+    "question": "Accept the Exception Escalation Effect (GR-029) and Accountability Concentration (GR-030) measures as built in the People view.",
+    "summary": "People, What is left for a person as the work moves up: each role's High or Critical share of the work still left to a person against the Human-only baseline (GR-029), and the activities it answers for with no person in the instance against its Accountable count (GR-030), with a finding for each. At every activity's ceiling, 9 of the 12 roles with work left keep a harder remainder (Recruiter 28% to 50%, Director of L&D 33% to 60%); HRIS Analyst answers for 6 of its 15 activities with no person in the instance, Recruiter 6 of 10, HRBP Manager 5 of 22. Routing is already settled by BR-07 (High or Critical exceptions go to the Accountable role), so on acceptance the view's High and Critical exceptions setting is retired. Restated Dec 6, 2026: replaces the October design decision, now built."
   },
   "decisions": [],
-  "log": "Named as genuinely new in the Sept 11 reconciliation memo; no instrument yet. Thematically adjacent to the Shock Wave Effect's cascade/interference framing (both describe difficulty concentrating somewhere as routine work disappears), but Shock Wave is about simultaneous cross-domain transformation, not single-domain routine-work removal — not a real match, left Open.\n\nOct 8, 2026: stress test built (docs/wip/stress_tests/exception_load_sketch.html), moving all 118 activities up the ramp and showing, role by role, whether a person is in every instance, approves every instance, handles flagged exceptions only, or is answerable with no person in the instance. At every activity's ceiling (GR-058 derived ceilings): a person stays in every instance of 30 activities, approves every instance of 11, handles flagged exceptions in 35, and is in none of 42. For 9 of 11 roles what is left is more often High or Critical than today (Recruiter 33% to 67%). Escalating by reporting line sends hard exceptions to SVP Talent Management and Director of TA, which are Accountable for none of them, so the recommendation is to route them to the Accountable role. Proposed first measure: each role's High or Critical share of the work still left to a person, against today. Counts of activities, not volumes.",
+  "log": "Named as genuinely new in the Sept 11 reconciliation memo; no instrument yet. Thematically adjacent to the Shock Wave Effect's cascade/interference framing (both describe difficulty concentrating somewhere as routine work disappears), but Shock Wave is about simultaneous cross-domain transformation, not single-domain routine-work removal — not a real match, left Open.\n\nOct 8, 2026: stress test built (docs/wip/stress_tests/exception_load_sketch.html), moving all 118 activities up the ramp and showing, role by role, whether a person is in every instance, approves every instance, handles flagged exceptions only, or is answerable with no person in the instance. At every activity's ceiling (GR-058 derived ceilings): a person stays in every instance of 30 activities, approves every instance of 11, handles flagged exceptions in 35, and is in none of 42. For 9 of 11 roles what is left is more often High or Critical than today (Recruiter 33% to 67%). Escalating by reporting line sends hard exceptions to SVP Talent Management and Director of TA, which are Accountable for none of them, so the recommendation is to route them to the Accountable role. Proposed first measure: each role's High or Critical share of the work still left to a person, against today. Counts of activities, not volumes.\n\nDec 6, 2026: decision restated as acceptance of built work. Both measures are in the People view (What is left for a person as the work moves up: the per-role table and the harder remainder and accountability concentration findings), and routing to the Accountable role is adopted as BR-07. Current figures at the ceiling: 9 of 12 roles with work left keep a harder remainder; 44 activities run on flagged exceptions, 11 of them High or Critical.",
   "legacy_status": "Open"
  },
  {
   "id": "GR-030",
   "title": "Accountability Concentration",
-  "progress": "Designed",
+  "progress": "Built",
   "category": "Executive View",
   "group": "Assessment Output",
   "feeds": ["Human Impact & Readiness"],
@@ -829,10 +829,10 @@ window.REQUIREMENTS = [
   "spec_doc": "Shock Wave Effect (Accountability ring)",
   "spec_section": "Blast Radius — Accountability ring; section 8, Pilots (HRBP Manager, Recruiter findings)",
   "wip_item": "shock-wave — the_shock_wave_effect.html",
-  "next_action": "Decided with GR-029: one decision covers both measures.",
+  "next_action": "Accepted with GR-029: one decision covers both measures.",
   "decision": null,
   "decisions": [],
-  "log": "Qualitatively observed in the 7.4.4 and 7.2.3.4 pilot walkthroughs (both roles hold 100% Accountable share across their activities). The Shock Wave Effect names “accountability held fixed by design” as one of its Five Rings and frames GDPs as the containment mechanism as automation increases — conceptual language for this exists now, but it's still not a computed, tracked metric anywhere.\n\nOct 8, 2026: measured in the GR-029 stress test (docs/wip/stress_tests/exception_load_sketch.html). The same 10 roles stay Accountable for all 118 activities as the work moves up; at every activity's ceiling, HRIS Analyst is answerable for 11 of its 18 activities with no person in the instance, HRBP Manager for 10 of 23. Proposed measure: each role's activities where it is answerable with no person in the instance, against its Accountable count. Decided with GR-029.\n\nOct 29, 2026: the Shock Wave Effect (this requirement\u2019s WIP item) refreshed after GiGi\u2019s Needs Revision (Oct 28) and now states Accountability Concentration with the activity-level RACI: HRBP Manager (22), Director of HR Ops (15) and HRIS Analyst (15) are Accountable for 52 of the 118 activities, 44%. Its work-product section recomputes verification load at the activity level: HRBP Manager sits at 24 verification points and 9 unchecked hand-offs, and pays twice on 10 work products.",
+  "log": "Qualitatively observed in the 7.4.4 and 7.2.3.4 pilot walkthroughs (both roles hold 100% Accountable share across their activities). The Shock Wave Effect names “accountability held fixed by design” as one of its Five Rings and frames GDPs as the containment mechanism as automation increases — conceptual language for this exists now, but it's still not a computed, tracked metric anywhere.\n\nOct 8, 2026: measured in the GR-029 stress test (docs/wip/stress_tests/exception_load_sketch.html). The same 10 roles stay Accountable for all 118 activities as the work moves up; at every activity's ceiling, HRIS Analyst is answerable for 11 of its 18 activities with no person in the instance, HRBP Manager for 10 of 23. Proposed measure: each role's activities where it is answerable with no person in the instance, against its Accountable count. Decided with GR-029.\n\nOct 29, 2026: the Shock Wave Effect (this requirement\u2019s WIP item) refreshed after GiGi\u2019s Needs Revision (Oct 28) and now states Accountability Concentration with the activity-level RACI: HRBP Manager (22), Director of HR Ops (15) and HRIS Analyst (15) are Accountable for 52 of the 118 activities, 44%. Its work-product section recomputes verification load at the activity level: HRBP Manager sits at 24 verification points and 9 unchecked hand-offs, and pays twice on 10 work products.\n\nDec 6, 2026: built in the People view with GR-029 and accepted through GR-029's decision. At every activity's ceiling: HRIS Analyst answers for 6 of its 15 activities with no person in the instance, Recruiter 6 of 10, HRBP Manager 5 of 22, Director of HR Ops 4 of 15, Director of L&D 4 of 12.",
   "legacy_status": "Partially Addressed"
  },
  {
