@@ -248,7 +248,7 @@ tr.det td{background:#FAFBFD;text-align:left;padding:6px 10px 12px 26px}
 /* A blank line's worth of space under each activity, to separate one from the next */
 .wt tr.wr > td{padding-bottom:26px}
 /* Names that wrap line up under their first word, not under the number */
-.anm{display:flex;gap:6px;align-items:baseline}
+.anm{display:flex;gap:6px;align-items:baseline}.anm>span:last-child{min-width:0}/* the one-line Accountable role may run past the name's width instead of stretching it under Assess */
 /* The Accountable role sits on its own line under the activity name, clear of Assess (Tim, Dec 5, 2026) */
 .arole{display:block;font-size:12px;color:var(--gray);margin-top:2px;white-space:nowrap}/* one line: it sits under the name, clear of Assess, Notes and the right-hand columns */.anm>.code,.anm>.tg{flex:0 0 auto}
 .ibox .al td{vertical-align:top}
@@ -256,7 +256,7 @@ tr.det td{background:#FAFBFD;text-align:left;padding:6px 10px 12px 26px}
 body{background:transparent;padding-bottom:0}
 .wrap{max-width:none;padding:6px 0 10px}
 .assess.sel{font-weight:700}
-/* Assess / Reassess sits on the name line, its right edge under the end of the Augmentation step name (placeAssess) */
+/* Assess / Reassess sits on the name line, its right edge under the end of the Oversight step name (placeAssess; moved from Augmentation for name width, Tim, Dec 7, 2026) */
 .wt tr.wr > td{position:relative}/* In an organization, Notes follows Assess / Reassess (Tim, Dec 5, 2026); in the Reference Model it follows the name. */
 .aswrap{position:absolute;white-space:nowrap;visibility:hidden}
 /* The red dot (an element past its own ceiling) has its own slot after Assess, so dots and Notes line up down the page (Dec 5, 2026) */
@@ -2003,11 +2003,11 @@ function render(){DPC=null;RMD=null;
   if(keep){const n=document.getElementById(keep.id);if(n)n.replaceWith(keep);}
   fit();
 }
-// Assess / Reassess: right edge lined up with the end of the Augmentation step's name, on the activity name's first
-// line; the name stops short of it so the two never overlap.
+// Assess / Reassess: right edge lined up with the end of the Oversight step's name (Augmentation until Dec 7, 2026, moved
+// for name width), on the activity name's first line; the name stops short of it so the two never overlap.
 function placeAssess(){
   document.querySelectorAll('tr.wr').forEach(tr=>{const w=tr.querySelector('.aswrap');if(!w)return;const a=w.querySelector('.assess');
-    const td=tr.firstElementChild,st=tr.querySelectorAll('.ramp .step')[2],code=tr.querySelector('.anm .code'),anm=tr.querySelector('.anm');
+    const td=tr.firstElementChild,st=tr.querySelectorAll('.ramp .step')[3],code=tr.querySelector('.anm .code'),anm=tr.querySelector('.anm');
     if(!st||!code)return;const R=document.createRange();R.selectNodeContents(st);
     const tr0=td.getBoundingClientRect(),txt=R.getBoundingClientRect(),c=code.getBoundingClientRect();
     const left=txt.right-tr0.left-a.offsetWidth;
