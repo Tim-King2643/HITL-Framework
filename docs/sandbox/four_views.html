@@ -466,6 +466,7 @@ function peopleSide(){
   const dash=S.pmode==='pdash',walk=S.pmode==='walk';
   let h='<div class="q">'+VIEWS[1].q+'</div>'+
    '<h5>Show</h5><div class="stack">'+[['pdash','Dashboard'],['acts','Activities'],['walk','Who holds the work']].map(o=>'<button class="'+((o[0]==='walk'?walk:o[0]==='pdash'?dash:!dash&&!walk)?'on':'')+'" onclick="'+(o[0]==='acts'?'S.wg=\'all\';':'')+'setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
+   (dash?'<p style="margin-top:10px">'+(S.playout==='proc'?'The answer at a glance: one column per process group, one card per process with its owner, one row per role and one square per activity, carrying the role&rsquo;s RACI letter. Hover a square for the activity; click a card to open its activities.':'The answer at a glance: one panel per role, grouped by tier, with its % H and one square per activity where it holds a letter. Hover a square for the activity; click a panel to open the role.')+'</p>':'')+
    (dash?'<h5>Color the squares by</h5>'+btns([['raci','RACI letter'],['stage','Stage'],['cons','Consequence of Error'],['dp','Control point']],'penc')+
      (S.penc==='stage'||S.penc==='dp'?'<h5>Where the work is</h5><div class="stack">'+dbWhereOpts().map(o=>'<button class="'+(dbWhere()===o[0]?'on':'')+'" onclick="S.dwhere=\''+o[0]+'\';render()">'+o[1]+'</button>').join('')+'</div>':''):'')+
    (walk?'':'<p style="margin-top:10px">Every role in the catalog, the activities it is Responsible and Accountable for, and what is left for a person in each as the work moves up the ramp. Accountability doesn&rsquo;t move with the work.</p>');
@@ -1474,6 +1475,7 @@ function dataSide(){
   const dash=S.dview==='dash';
   return '<div class="q">'+VIEWS[2].q+'</div>'+
    '<h5>Show</h5><div class="stack">'+[['dash','Dashboard'],['acts','Activities']].map(o=>'<button class="'+(S.dview===o[0]?'on':'')+'" onclick="setDView(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
+   (dash?'<p style="margin-top:10px">'+(S.dlayout==='proc'?'The answer at a glance: one column per process group, one card per process, one row per work product and one square per activity, carrying its CRUD letter. Hover a square for the activity; click a card to open its activities.':'The answer at a glance: one column per system of record, one card per work product, one square per activity that relies on it. Hover a square for the activity; click a card for its checked and unchecked inputs.')+'</p>':'')+
    '<p style="margin-top:10px">Each work product, the activities that produce it and every activity that relies on it. Once AI touches a work product, the person who relies on it next has to check it.</p>'+
    (dash?'':'<h5>Show</h5>'+btns([['wp','By work product: who has to check it'],['act','By activity: what it creates, reads, updates and deletes']],'dmode'))+
    stageBtns()+
