@@ -472,7 +472,7 @@ function peopleSide(){
   const dash=S.pmode==='pdash',walk=S.pmode==='walk';
   let h='<div class="q">'+VIEWS[1].q+'</div>'+
    '<h5>Show</h5><div class="stack">'+[['pdash','Dashboard'],['acts','Activities'],['walk','Who holds the work']].map(o=>'<button class="'+((o[0]==='walk'?walk:o[0]==='pdash'?dash:!dash&&!walk)?'on':'')+'" onclick="setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-   (dash?'<p style="margin-top:10px">'+(S.playout==='proc'?'The answer at a glance: one column per process group, one card per process with its owner, one row per role and one square per activity, carrying the role&rsquo;s RACI letter. Hover a square for the activity; click a card to open its activities.':'The answer at a glance: one panel per role, grouped by tier, with its % H and one square per activity where it holds a letter. Hover a square for the activity; click a panel to open the role.')+'</p>':'')+(walk?'':gselHtml())+
+   (dash?'<p style="margin-top:10px">'+(S.playout==='proc'?'The answer at a glance: one column per process group, one card per process with its owner, one row per role and one square per activity, carrying the role&rsquo;s RACI letter. Hover a square for the activity; click a card to open its activities.':'The answer at a glance: one panel per role, grouped by tier, with its % H and one square per activity where it holds a letter. Hover a square for the activity; click a panel to open the role.')+'</p>':'')+gselHtml()+
    (dash?'<h5>Color the squares by</h5>'+btns([['raci','RACI letter'],['stage','Stage'],['cons','Consequence of Error'],['dp','Control point']],'penc')+
      (S.penc==='stage'||S.penc==='dp'?'<h5>Where the work is</h5><div class="stack">'+dbWhereOpts().map(o=>'<button class="'+(dbWhere()===o[0]?'on':'')+'" onclick="S.dwhere=\''+o[0]+'\';render()">'+o[1]+'</button>').join('')+'</div>':''):'')+
    (walk?'':'<p style="margin-top:10px">Every role in the catalog, the activities it is Responsible and Accountable for, and what is left for a person in each as the work moves up the ramp. Accountability doesn&rsquo;t move with the work.</p>');
@@ -1463,7 +1463,7 @@ function dpBox(a){const m=dpAnalysis(),r=m[a.code],at=isOrg()?'at '+esc(ORGNAME(
           (on?'<tr><td colspan="3">'+coeBox(ACT[d.c],null,'<button class="ix" onclick="'+tg+'">\u00d7</button>')+'</td></tr>':'');}).join('');});
     h+='</table>';}
   return h+'<div class="prov">'+(r.dp?'GR-042: the record&rsquo;s fields, and how much of it each Consequence of Error requires. Record values are approved or proposed as marked; owner, decides or verifies, and work products are read from the sandbox.':'Proposed governance depth by Consequence of Error; GR-042 defines the record&rsquo;s fields.')+' Modeled.</div></div>';}
-function dpSummary(){const m=dpAnalysis(),L=DATA.acts,dp=L.filter(a=>m[a.code].dp),exc=dp.filter(a=>m[a.code].lead==='AI-led'),ai=L.filter(a=>m[a.code].ai),
+function dpSummary(){const m=dpAnalysis(),L=WACTS(),dp=L.filter(a=>m[a.code].dp),exc=dp.filter(a=>m[a.code].lead==='AI-led'),ai=L.filter(a=>m[a.code].ai),
   fd=L.filter(a=>!m[a.code].dp&&m[a.code].feeds.length),no=L.filter(a=>!m[a.code].dp&&!m[a.code].feeds.length);
   return {dp,exc,ai,fd,no,ver:dp.filter(a=>m[a.code].el==='Verify')};}
 // GR-042: how many control points have a record with every field their Consequence of Error requires.
@@ -1626,7 +1626,8 @@ function findSide(){
   if(S.fview==='ready') return rdySide();
   return '<div class="q">'+VIEWS[3].q+'</div>'+
    '<h5>Show</h5><div class="stack">'+[['ready','Readiness'],['dash','Findings map'],['sum','Summary and exceptions']].map(o=>'<button class="'+(S.fview===o[0]?'on':'')+'" onclick="setFView(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-   (dash?'<p style="margin-top:10px">Every finding on one map: one column per process group, one card per process, one square per activity, colored by the most serious finding on it'+(org?' for '+esc(ORGNAME())+', at its Current State':', with every activity at its Progression Ceiling')+'. Hover a square for all its findings; click a card or square to open the activity in Work.</p>'+gselHtml():'<p style="margin-top:10px">'+(org?'Where '+esc(ORGNAME())+' departs from the reference, and the few items that need a decision. Every number is read from its assessment and override records.':'The reference at a glance, drawn from the other three views, and the latest change made to it. Select an organization for its executive summary and exceptions.')+'</p>')+
+   (dash?'<p style="margin-top:10px">Every finding on one map: one column per process group, one card per process, one square per activity, colored by the most serious finding on it'+(org?' for '+esc(ORGNAME())+', at its Current State':', with every activity at its Progression Ceiling')+'. Hover a square for all its findings; click a card or square to open the activity in Work.</p>':'<p style="margin-top:10px">'+(org?'Where '+esc(ORGNAME())+' departs from the reference, and the few items that need a decision. Every number is read from its assessment and override records.':'The reference at a glance, drawn from the other three views, and the latest change made to it. Select an organization for its executive summary and exceptions.')+'</p>')+
+   gselHtml()+
    (!dash?'<h5>Show</h5>'+btns([['exec','Executive summary'],['exc','Exceptions report']],'fmode'):'')+
    '<div class="pl"><a href="../wip/requirements_register.html">Requirements Register</a>: what Tim and GiGi have decided and what still needs a decision.<br><a href="../wip/production_changelog.html">Change log</a>: every change made to the reference, and why.</div>'+
    '<div class="replaces">Replaces <b>Exceptions Report</b>: the same report, printable, with two more sections (elements past their own ceilings, GR-058, and named controls needed, GR-054). It is also where the executive summary (GR-056) and the reference stress tests live.</div>';
@@ -1634,19 +1635,19 @@ function findSide(){
 function refFindings(){
   // everything at its ceiling, GR-058 ceilings
   const saved=S.stage; S.stage='Automation';
-  const t=tally('Automation'), A=wpAnalysis(); S.stage=saved;
-  const cnt=ST.map(s=>DATA.acts.filter(a=>derivedCeil(a)===s).length);
+  const t=tally('Automation',WACTS()), A=wpScoped(); S.stage=saved;
+  const N=WACTS().length,cnt=ST.map(s=>WACTS().filter(a=>derivedCeil(a)===s).length);
   const nvp=A.reduce((s,x)=>s+x.pts.length,0), hoActs=[...new Set(A.flatMap(x=>x.ho.map(h=>h.c)))];
   const accTop=Object.entries(t.roles).filter(([n,r])=>r.acc).sort((x,y)=>y[1].acc-x[1].acc).slice(0,3);
   // Latest change to the reference: the newest ceiling entry in the change log, with each activity's ceiling before it (from the entry) and now.
   const lc=(SRC.CHANGE_LOG||[]).filter(e=>e.kind==='wr-ceiling').slice(-1)[0], was={};
   if(lc) for(const m of String(lc.from||'').matchAll(/(Human-only|Judgment|Augmentation|Oversight|Agent-delegation|Automation): ((?:7(?:\.\d+)+(?:, )?)+)\./g)) m[2].split(', ').forEach(c=>{was[c]=m[1]});
-  const changed=Object.keys(was).map(c=>DATA.acts.find(a=>a.code===c)).filter(Boolean);
+  const changed=Object.keys(was).map(c=>DATA.acts.find(a=>a.code===c)).filter(Boolean).filter(inWG);
   let h='<div class="card"><h3>The reference at full progression</h3><div class="sub">Every activity at its Progression Ceiling. Modeled.</div><div class="tiles">'+
     tile(t.org.every+t.org.approve,'activities keep a person in every instance')+tile(t.org.exc,'run on flagged exceptions only')+tile(t.org.none,'have no person in the instance')+tile(hoActs.length,'need a named control for unchecked inputs')+'</div></div>';
   h+='<div class="card"><h3>What this shows</h3><ul class="find">'+
     '<li><b>Work.</b> '+cnt[5]+' activities may go to Automation and '+cnt[4]+' to Agent-delegation; '+(cnt[2]+cnt[3])+' keep a person doing or approving every instance.</li>'+
-    '<li><b>People.</b> '+accTop.map(([n,r])=>n+' ('+r.acc+')').join(', ')+' hold '+pct(accTop.reduce((s,[n,r])=>s+r.acc,0),118)+' of all accountability, and it stays with them as the work moves.</li>'+
+    '<li><b>People.</b> '+accTop.map(([n,r])=>n+' ('+r.acc+')').join(', ')+' hold '+pct(accTop.reduce((s,[n,r])=>s+r.acc,0),N)+' of '+(S.wg==='all'?'all accountability':'the accountability in '+S.wg)+', and it stays with them as the work moves.</li>'+
     '<li><b>Data.</b> '+nvp+' checked inputs: places a person checks AI-touched work at a control point before acting on it. '+hoActs.length+' activities receive AI-touched work with no person in between and must name a control.</li>'+
     '<li>'+dpFinding()+'</li></ul></div>';
   if(lc){
@@ -1657,19 +1658,19 @@ function refFindings(){
   return h;
 }
 function orgFindings(){
-  const as=DATA.acts.filter(a=>ABCSTAGE[a.code]);
+  const N=WACTS().length,as=WACTS().filter(a=>ABCSTAGE[a.code]);
   const past=as.filter(a=>rank(curOf(a))>rank(derivedCeil(a))), pastNo=past.filter(a=>rank(curOf(a))>abcLim(a)), blocked=pastNo.filter(a=>HC[a.cons]);
   const pe=as.filter(a=>pastEls(a).length&&rank(curOf(a))<=rank(derivedCeil(a))), ovs=as.filter(a=>ABC_OV[a.code]);
   const refChg=as.filter(a=>ABC_REF[a.code]&&(ABC_REF[a.code].ceiling!==derivedCeil(a)||ABC_REF[a.code].cons!==a.cons));
   const note='<div class="prov">'+abcNote()+'</div>';
   if(S.fmode==='exc') return xrCard();
   let h='<div class="card"><h3>'+esc(ORGNAME())+' — executive summary</h3><div class="sub">GR-056. Assessed values against the reference.</div><div class="tiles">'+
-    tile(as.length+' of 118','activities assessed')+tile(pastNo.length,'past the Progression Ceiling with no override')+tile(pe.length,'within the ceiling, with an element past its own')+tile(refChg.length,'to reassess: reference changed since assessed')+'</div>'+note+'</div>';
+    tile(as.length+' of '+N,'activities assessed')+tile(pastNo.length,'past the Progression Ceiling with no override')+tile(pe.length,'within the ceiling, with an element past its own')+tile(refChg.length,'to reassess: reference changed since assessed')+'</div>'+note+'</div>';
   const st={};as.forEach(a=>st[curOf(a)]=(st[curOf(a)]||0)+1);
   const f=[];
-  f.push(as.length+' of 118 activities assessed: '+ST.filter(s=>st[s]).map(s=>st[s]+' at '+s).join(', ')+'. '+(118-as.length)+' are Unassessed: they have no Current State, and the Current State findings cover the assessed activities only.');
+  f.push(as.length+' of '+N+' activities assessed: '+ST.filter(s=>st[s]).map(s=>st[s]+' at '+s).join(', ')+'. '+(N-as.length)+' are Unassessed: they have no Current State, and the Current State findings cover the assessed activities only.');
   f.push(past.length?past.length+' past the Progression Ceiling: '+ovs.length+' covered by an approved override, '+blocked.length+' at High or Critical that cannot be overridden ('+blocked.map(a=>a.code).join(', ')+'), and '+(pastNo.length-blocked.length)+' at Low or Moderate with no override yet.':'None is past its Progression Ceiling.');
-  {const ra=DATA.acts.filter(a=>rdRec(a)),rh=ra.filter(a=>rdVerdict(a,rdRec(a).to).v==='hold');if(ra.length) f.push('<b>Readiness (GR-012).</b> Assessed for '+ra.length+' activit'+(ra.length===1?'y':'ies')+'\'s proposed step: '+(rh.length?rh.length+' not cleared ('+rh.map(a=>a.code+' to '+rdRec(a).to).join(', ')+')':'none held')+'. Coverage, '+ra.length+' of 118, is context, not a finding.');}
+  {const ra=WACTS().filter(a=>rdRec(a)),rh=ra.filter(a=>rdVerdict(a,rdRec(a).to).v==='hold');if(ra.length) f.push('<b>Readiness (GR-012).</b> Assessed for '+ra.length+' activit'+(ra.length===1?'y':'ies')+'\'s proposed step: '+(rh.length?rh.length+' not cleared ('+rh.map(a=>a.code+' to '+rdRec(a).to).join(', ')+')':'none held')+'. Coverage, '+ra.length+' of 118, is context, not a finding.');}
   if(pe.length) f.push('<b>Needs a decision:</b> '+pe.map(a=>a.code+' '+pastEls(a).join(', ')).join('; ')+'. Each activity is within its ceiling, but the element its ceiling factor protects is not.');
   f.push(dpFinding());
   if(refChg.length) f.push('<b>To reassess:</b> '+refChg.map(a=>a.code).join(', ')+' '+(refChg.length>1?'were':'was')+' assessed against the reference before GR-058, so '+(refChg.length>1?'they show':'it shows')+' &ldquo;reference changed since assessed&rdquo; until confirmed.');
@@ -1817,7 +1818,7 @@ function fdOpen(code,act){try{P.setView('work')}catch(e){S.view='work'}
    elements past their own ceilings (GR-058) and activities that need a named control (GR-054). */
 let XR_HTML='';
 function xrExtra(){
-  const as=DATA.acts.filter(a=>ABCSTAGE[a.code]);
+  const as=WACTS().filter(a=>ABCSTAGE[a.code]);
   const pe=as.filter(a=>pastEls(a).length&&rank(curOf(a))<=rank(derivedCeil(a)));
   const fac=(cp,e)=>cp[e][1]&&cp[e][1]!=='control element'?cp[e][1].replace(/^control element · /,''):'';
   const cons=a=>'<span style="color:'+CONSC[a.cons]+';font-weight:600">'+a.cons+'</span>';
@@ -1831,7 +1832,7 @@ function xrExtra(){
     {label:'Named control needed',title:'Named control needed',def:'No person decides or verifies the activity, and no control point creates, updates or deletes the work products it touches (GR-021). Its Human Accountability Anchor names the control that stands in for a control point (GR-054).',head:['Activity','Human Accountability Anchor','Work products it creates, updates or deletes','CoE'],rows:noRows}];
 }
 function xrCard(){
-  XR_HTML=P.exceptionsReportHTML(xrExtra());
+  XR_HTML=P.exceptionsReportHTML(xrExtra(),S.wg);
   return '<div class="card xr-host" style="padding:0">'+'<div class="xr-wrap">'+XR_HTML+'</div></div>';
 }
 function printExceptionsReport(){P.fvPrintReport(XR_HTML)}
@@ -1867,7 +1868,7 @@ const rmWho=()=>{try{return P.OrgContext.reviewer()}catch(e){return null}};
 // The slots to answer: every catalog role in the RACI's A, R and C for each activity (roles outside the catalog, marked *, are left out).
 const RM_SLOTS=Object.fromEntries(DATA.acts.map(a=>{const r=RACI_ACT[a.code]||{};return [a.code,RM_LET.flatMap(l=>[].concat(r[l]||[]).filter(x=>x&&!/\*$/.test(x)).map(x=>[l,x]))];}));
 const rmKeys=code=>(RM_SLOTS[code]||[]).map(([l,x])=>code+'|'+l+'|'+x);
-const rmProcs=()=>PROCS.filter(p=>p.acts.length);
+const rmProcs=()=>PROCS.filter(p=>p.acts.length&&inWG(p.code));// the walk follows the process group selection (Dec 7, 2026)
 const rmProcKeys=p=>p.acts.flatMap(rmKeys);
 const rmAnswered=k=>!!rmAns()[k];
 function rmFirstOpen(){const p=rmProcs().find(p=>rmProcKeys(p).some(k=>!rmAnswered(k)));return p&&p.code;}
@@ -1931,7 +1932,7 @@ async function rmExample(){RMW.ask=null;const set={};DATA.acts.forEach((a,i)=>rm
 
 function rmSide(){
   if(!isOrg())return '<h5>Reading it</h5><p>The Reference Model uses the catalog roles as they are. An organization walks its own work here: for every catalog role on every activity, the job title that holds it there, or that nobody does. Choose an organization to walk its work.</p>';
-  const D=rmDerive(),all=DATA.acts.flatMap(a=>rmKeys(a.code)),done=all.filter(rmAnswered).length,test=P.ACTIVE_ORG&&P.ACTIVE_ORG.test;
+  const D=rmDerive(),all=WACTS().flatMap(a=>rmKeys(a.code)),done=all.filter(rmAnswered).length,test=P.ACTIVE_ORG&&P.ACTIVE_ORG.test;
   if(!RMW.cur||!rmProcs().some(p=>p.code===RMW.cur))RMW.cur=rmFirstOpen()||rmProcs()[0].code;
   return '<h5>Progress</h5><div id="rmProg">'+rmProgHtml(all,done)+'</div>'+
    '<div class="stack" style="margin:8px 0 4px"><button class="on" onclick="rmResume()">Continue where you left off</button></div>'+
@@ -1944,8 +1945,8 @@ function rmSide(){
     '<li><span class="mt unk">Unknown</span> a catalog role answered &ldquo;nobody here&rdquo; everywhere.</li>'+
     '<li><span class="mt diff">Different holder</span> a role held by someone other than its usual title, once the role has at least three answers.</li></ul>'+
    '<p>Once a role is mapped, every view shows '+esc(ORGNAME())+'&rsquo;s title in its place; hover a title for the catalog role behind it.</p>';}
-function rmProgHtml(all,done){return '<div class="small"><b>'+done+'</b> of '+all.length+' roles answered across '+DATA.acts.length+' activities</div><div class="rm-bar"><i style="width:'+Math.round(100*done/all.length)+'%"></i></div>';}
-function rmPlistHtml(){return DATA.groups.map(([gc,gn])=>'<div class="g">'+gc+' '+esc(gn)+'</div>'+rmProcs().filter(p=>p.g===gc).map(p=>{const ks=rmProcKeys(p),n=ks.filter(rmAnswered).length;
+function rmProgHtml(all,done){return '<div class="small"><b>'+done+'</b> of '+all.length+' roles answered across '+WACTS().length+' activities'+(S.wg==='all'?'':' in '+S.wg)+'</div><div class="rm-bar"><i style="width:'+Math.round(100*done/all.length)+'%"></i></div>';}
+function rmPlistHtml(){return WGROUPS().map(([gc,gn])=>'<div class="g">'+gc+' '+esc(gn)+'</div>'+rmProcs().filter(p=>p.g===gc).map(p=>{const ks=rmProcKeys(p),n=ks.filter(rmAnswered).length;
   return '<div class="p'+(p.code===RMW.cur?' on':'')+'" onclick="rmGo(\''+p.code+'\')"><span class="code">'+p.code+'</span><span>'+esc(p.name)+'</span><span class="n'+(n===ks.length?' done':'')+'">'+(n===ks.length?'✓ ':'')+n+'/'+ks.length+'</span></div>';}).join('')).join('');}
 function rmStatusHtml(D,k){const t=rmAns()[k],role=k.split('|')[2];
   if(!t)return '<span class="mt unk">Open</span>';
@@ -1968,7 +1969,7 @@ function rmMain(){
   return h;}
 // After an answer: update the side panel, the row statuses and the three result cards, without rebuilding the inputs.
 function rmRefresh(D){if(!document.getElementById('rmMap'))return;D=D||rmDerive();const A=rmAns(),who=rmWho();
-  const all=DATA.acts.flatMap(a=>rmKeys(a.code));const pg=document.getElementById('rmProg');if(pg)pg.innerHTML=rmProgHtml(all,all.filter(rmAnswered).length);
+  const all=WACTS().flatMap(a=>rmKeys(a.code));const pg=document.getElementById('rmProg');if(pg)pg.innerHTML=rmProgHtml(all,all.filter(rmAnswered).length);
   const pl=document.getElementById('rmPlist');if(pl){const st=pl.scrollTop;pl.innerHTML=rmPlistHtml();pl.scrollTop=st;const on=pl.querySelector('.p.on');if(on&&(on.offsetTop<pl.scrollTop||on.offsetTop>pl.scrollTop+pl.clientHeight-30))pl.scrollTop=on.offsetTop-60;}
   document.getElementById('rmTitles').innerHTML=D.titles.map(t=>'<option value="'+esc(t)+'">').join('');
   [...RMW.pick].forEach(t=>{if(!D.titles.includes(t))RMW.pick.delete(t);});

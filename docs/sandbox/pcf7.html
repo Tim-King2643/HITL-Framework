@@ -1722,13 +1722,16 @@ function xrActCell(it) {
 }
 // The report's HTML. Findings (GR-059) passes extra sections, each {label, title, def, head:[...], rows:[{code, cells:[html...]}]};
 // they are numbered after the four standing sections and counted in the summary.
-function exceptionsReportHTML(extra) {
+function exceptionsReportHTML(extra, wg) {
   extra = extra || [];
+  // Narrowed to one process group when the four views have one selected (Dec 7, 2026); 'all' or none = the whole category.
+  const inG = u => !wg || wg === 'all' || u.code.startsWith(wg + '.');
   if (!orgActive()) {
     return '<div class="xr-empty">The Reference Model has no exceptions: it is the baseline every organization is compared against. Choose an organization above to see its report.</div>';
   }
-  const items = xrItems();
-  const units = xrUnits();
+  const items0 = xrItems(), items = {};
+  Object.keys(items0).forEach(k => { items[k] = items0[k].filter(it => inG(it.u)); });
+  const units = xrUnits().filter(inG);
   const assessed = units.filter(u => orgRecord(u.code)).length;
   const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   let h = '<div class="xr-head"><div><div class="xr-org">' + OrgContext.chip(ACTIVE_ORG) + ' ' + escHtml(ACTIVE_ORG.name) + '</div>' +
@@ -1743,7 +1746,7 @@ function exceptionsReportHTML(extra) {
   const n = (v) => v ? String(v) : '<span class="xr-zero">0</span>';
   h += '<div class="xr-h">Summary</div>' +
     '<table class="xr-t xr-sum"><thead><tr><th>Process group</th><th class="xr-num">Assessed</th><th class="xr-num">Proposal changes</th><th class="xr-num">Ceiling overrides</th><th class="xr-num">Past ceiling, no override</th><th class="xr-num">Reference changed</th>' + ex.map(x => '<th class="xr-num">' + escHtml(x.label) + '</th>').join('') + '</tr></thead><tbody>';
-  cat.groups.forEach(g => {
+  cat.groups.filter(g => !wg || wg === 'all' || g.code === wg).forEach(g => {
     const gUnits = units.filter(u => u.g === g);
     const ga = gUnits.filter(u => orgRecord(u.code)).length;
     h += '<tr><td><span class="xr-code">' + g.code + '</span>' + escHtml(g.name) + '</td>' +
