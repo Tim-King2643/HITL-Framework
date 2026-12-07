@@ -370,6 +370,12 @@ const DATA=(function(){
 const CRUD={crud:Object.fromEntries(Object.entries(SRC.ACTIVITY_CRUD).map(([k,x])=>[k,{C:x.create||[],R:x.read||[],U:x.update||[],D:x.delete||[]}])),wps:SRC.WORK_PRODUCTS};
 // Processes, for the process RACI (GR-060): its code, name, group and activities, in catalog order.
 const PROCS=SRC.PCF7.groups.flatMap(g=>g.l3.map(l3=>({code:l3.code,name:l3.name,g:g.code,acts:(l3.l4&&l3.l4.length?l3.l4:[l3]).map(x=>x.code).filter(c=>SRC.ACTIVITY_RACI[c])})));
+// The process group selection, shared by all four views (Tim, Dec 7, 2026): 'all' or a group code. Every view opens on
+// All process groups; picking a group, or clicking a process card, narrows every dashboard and list to that group.
+const inWG=c=>S.wg==='all'||String(c&&c.code||c).startsWith(S.wg+'.');
+const WGROUPS=()=>S.wg==='all'?DATA.groups:DATA.groups.filter(g=>g[0]===S.wg);
+const WACTS=()=>DATA.acts.filter(inWG);
+function gselHtml(){return '<h5>Process group</h5><select class="gsel" onchange="S.wg=this.value;render()"><option value="all">All process groups</option>'+DATA.groups.map(g=>'<option value="'+g[0]+'"'+(S.wg===g[0]?' selected':'')+'>'+g[0]+' '+esc(g[1])+'</option>').join('')+'</select>';}
 // Activities with a logged ceiling change, for the Change history link.
 const CHIST=[...new Set((SRC.CHANGE_LOG||[]).filter(e=>/^wr-/.test(e.kind||'')&&e.target&&e.target.activity).flatMap(e=>String(e.target.activity).split(/,\s*/)))];
 // Activity-level RACI (GR-060, CL-018): each activity's own Accountable, Responsible, Consulted and Informed roles.
@@ -465,14 +471,13 @@ function setPMode(v){S.pmode=v;render();}
 function peopleSide(){
   const dash=S.pmode==='pdash',walk=S.pmode==='walk';
   let h='<div class="q">'+VIEWS[1].q+'</div>'+
-   '<h5>Show</h5><div class="stack">'+[['pdash','Dashboard'],['acts','Activities'],['walk','Who holds the work']].map(o=>'<button class="'+((o[0]==='walk'?walk:o[0]==='pdash'?dash:!dash&&!walk)?'on':'')+'" onclick="'+(o[0]==='acts'?'S.wg=\'all\';':'')+'setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-   (dash?'<p style="margin-top:10px">'+(S.playout==='proc'?'The answer at a glance: one column per process group, one card per process with its owner, one row per role and one square per activity, carrying the role&rsquo;s RACI letter. Hover a square for the activity; click a card to open its activities.':'The answer at a glance: one panel per role, grouped by tier, with its % H and one square per activity where it holds a letter. Hover a square for the activity; click a panel to open the role.')+'</p>':'')+
+   '<h5>Show</h5><div class="stack">'+[['pdash','Dashboard'],['acts','Activities'],['walk','Who holds the work']].map(o=>'<button class="'+((o[0]==='walk'?walk:o[0]==='pdash'?dash:!dash&&!walk)?'on':'')+'" onclick="setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
+   (dash?'<p style="margin-top:10px">'+(S.playout==='proc'?'The answer at a glance: one column per process group, one card per process with its owner, one row per role and one square per activity, carrying the role&rsquo;s RACI letter. Hover a square for the activity; click a card to open its activities.':'The answer at a glance: one panel per role, grouped by tier, with its % H and one square per activity where it holds a letter. Hover a square for the activity; click a panel to open the role.')+'</p>':'')+(walk?'':gselHtml())+
    (dash?'<h5>Color the squares by</h5>'+btns([['raci','RACI letter'],['stage','Stage'],['cons','Consequence of Error'],['dp','Control point']],'penc')+
      (S.penc==='stage'||S.penc==='dp'?'<h5>Where the work is</h5><div class="stack">'+dbWhereOpts().map(o=>'<button class="'+(dbWhere()===o[0]?'on':'')+'" onclick="S.dwhere=\''+o[0]+'\';render()">'+o[1]+'</button>').join('')+'</div>':''):'')+
    (walk?'':'<p style="margin-top:10px">Every role in the catalog, the activities it is Responsible and Accountable for, and what is left for a person in each as the work moves up the ramp. Accountability doesn&rsquo;t move with the work.</p>');
   if(walk) return h+rmSide();
-  if(!dash) h+='<h5>Process group</h5><select class="gsel" onchange="S.wg=this.value;render()"><option value="all">All process groups</option>'+DATA.groups.map(g=>'<option value="'+g[0]+'"'+(S.wg===g[0]?' selected':'')+'>'+g[0]+' '+esc(g[1])+'</option>').join('')+'</select>'+
-   '<h5>Show</h5><div class="stack">'+[['acts','RACI by role and activity'],['raci','Who is Responsible and Accountable'],['load','What is left for a person as the work moves up']].map(o=>'<button class="'+(S.pmode===o[0]?'on':'')+'" onclick="setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
+  if(!dash) h+='<h5>Show</h5><div class="stack">'+[['acts','RACI by role and activity'],['raci','Who is Responsible and Accountable'],['load','What is left for a person as the work moves up']].map(o=>'<button class="'+(S.pmode===o[0]?'on':'')+'" onclick="setPMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
   if(S.pmode==='acts'){
     h+='<h5>Roles</h5>'+btns([['all','Every role with a letter'],['ar','Accountable and Responsible only']],'prows')+
      '<h5>Reading it</h5><p>Organized like the dashboard: process group, then process, then role, then the role&rsquo;s activities. Click the + to open a process. Under it, each role holding a letter on any of its activities, the owner first, then Also Accountable, Responsible, Consulted and Informed, with the activities it holds and its letter on each. An Accountable role with no Responsible named also does the work.</p><p>The process owner is computed from its activities&rsquo; RACI, not stored (GR-060). It is the role Accountable for most of the process&rsquo;s activities; on a tie, the one Accountable for the highest Consequence of Error, then the more senior role. Any other role Accountable for some of them is Also Accountable. Every other role takes the strongest letter it holds on any activity. An open process says when a tie decided its owner.</p>';}
@@ -490,7 +495,7 @@ function peopleSide(){
   return h;
 }
 // People counts only the activities in the chosen process group, the same selector as Work.
-function peopleScope(dash){const all=dash||S.wg==='all',PA=all?DATA.acts:DATA.acts.filter(a=>a.code.startsWith(S.wg+'.'));
+function peopleScope(dash){const all=S.wg==='all',PA=all?DATA.acts:DATA.acts.filter(a=>a.code.startsWith(S.wg+'.'));
   return {PA,N:PA.length,all,label:all?'all '+PA.length+' activities':'the '+PA.length+' activities in '+S.wg+' '+esc(DATA.groups.find(g=>g[0]===S.wg)[1])};}
 function peopleMain(){
   const SC=peopleScope(),PA=SC.PA,N=SC.N;
@@ -725,12 +730,11 @@ function workFilter(){
 // in this browser only; a process card, and old links to the Working Relationship or Readiness Gate views, open the rows.
 try{const v=P.FV_OPENED_VIEW;if(v==='wr'||v==='gates')S.wmode='acts';}catch(e){}
 function setWMode(v){S.wmode=v;render();}
-function wmodeBtns(){return '<h5>Show</h5><div class="stack">'+[['dash','Dashboard'],['acts','Activities']].map(o=>'<button class="'+(S.wmode===o[0]?'on':'')+'" onclick="'+(o[0]==='acts'?'S.wg=\'all\';':'')+'setWMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';}
+function wmodeBtns(){return '<h5>Show</h5><div class="stack">'+[['dash','Dashboard'],['acts','Activities']].map(o=>'<button class="'+(S.wmode===o[0]?'on':'')+'" onclick="setWMode(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';}
 function workSide(){
   if(S.wmode==='dash') return dashSide();
-  const gopts='<option value="all">All process groups</option>'+DATA.groups.map(g=>'<option value="'+g[0]+'"'+(S.wg===g[0]?' selected':'')+'>'+g[0]+' '+esc(g[1])+'</option>').join('');
   return '<div class="q">'+VIEWS[0].q+'</div>'+wmodeBtns()+'<p style="margin-top:10px">Every activity on the six-step ramp, from its Current State up to its Progression Ceiling. Click a step for who does each part of the work at that stage, an arrow for what changes in that step, the lock for what must stay with a person, or the Consequence of Error for what drives it.</p>'+
-   '<h5>Process group</h5><select class="gsel" onchange="S.wg=this.value;render()">'+gopts.replace('value="'+S.wg+'"','value="'+S.wg+'" selected')+'</select>'+
+   gselHtml()+
    '<h5>Show</h5>'+btns([['all','All activities'],['person','Must keep a person doing the work'],['auto','May go to Automation'],['hc','High or Critical consequence'],['assessed','Assessed']],'ws')+(!isOrg()&&S.ws==='assessed'?'<p class="small" style="margin-top:6px">Nothing is assessed in the Reference Model. Choose an organization to see its assessed activities.</p>':'')+
    '<h5>Reading a ramp</h5><p>Each step carries a share of the work kept with a person (% H): '+ST.map(s=>s+' '+HPCT[s]).join(', ')+'. A process heading averages its activities; click a % H figure for its calculation, or the + to open the process.</p><p>'+'Reached stages, up to the Current State, are in navy with their stage color square in front; the rest are grey. The lock sits at the Progression Ceiling; stages past it are faint. '+(isOrg()?'A stage in red is reached past the ceiling with no override; one in blue is past it but covered by an approved ceiling override,'+' and a red dot after Assess marks an activity with an element past its own ceiling (hover it for the element). Click the Current State step for its element assessment.':'In the Reference Model every activity starts at the Human-only baseline.')+'</p>';
 }
@@ -1205,13 +1209,13 @@ const dbHs=(L,u)=>{const v=dbH(L);return v==null?'—':v+(u||'%')};
 function dbWhereOpts(){return [['cur',isOrg()?'Current State ('+esc(ORGNAME())+')':'Current State (Human-only baseline)'],['ceil','Progression Ceiling']];}
 function dashSide(){
   const where=dbWhereOpts();
-  return '<div class="q">'+VIEWS[0].q+'</div>'+wmodeBtns()+'<p style="margin-top:10px">The answer at a glance: one column per process group, one card per process with its % H, one square per activity. Hover a square for the activity; click a card to open its activities.</p>'+
+  return '<div class="q">'+VIEWS[0].q+'</div>'+wmodeBtns()+'<p style="margin-top:10px">The answer at a glance: one column per process group, one card per process with its % H, one square per activity. Hover a square for the activity; click a card to open its activities.</p>'+gselHtml()+
    '<h5>Color the squares by</h5><div class="stack">'+[['stage','Stage'],['cons','Consequence of Error'],['dp','Control point']].map(o=>'<button class="'+(S.denc===o[0]?'on':'')+'" onclick="S.denc=\''+o[0]+'\';render()">'+o[1]+'</button>').join('')+'</div>'+
    '<h5>Where the work is</h5><div class="stack">'+where.map(o=>'<button class="'+(dbWhere()===o[0]?'on':'')+'" onclick="S.dwhere=\''+o[0]+'\';render()">'+o[1]+'</button>').join('')+'</div>'+
    '<h5>Reading it</h5><p>Darker navy means more of the work stays with a person. The stage mix shows each group&rsquo;s spread across the ramp; the matrix shows how Consequence of Error holds the ceilings down.</p>';
 }
 function dashMain(){
-  const A=DATA.acts,n=A.length,cur=dbWhere()==='cur',org=isOrg(),k={every:0,flag:0,at:0,ctl:0};A.forEach(a=>k[dbKind(a)]++);
+  const A=WACTS(),n=A.length,cur=dbWhere()==='cur',org=isOrg(),k={every:0,flag:0,at:0,ctl:0};A.forEach(a=>k[dbKind(a)]++);
   const auto=A.filter(a=>dbSt(a)==='Automation').length,keep=A.filter(a=>dbSt(a)&&rank(dbSt(a))<=3).length,una=A.filter(a=>!dbSt(a)).length,where=cur?'at the Current State':'at the ceiling';
   let h='<div class="tiles" style="margin-bottom:16px">'+
    tile(dbHs(A,'% H'),cur?(org?esc(ORGNAME())+'&rsquo;s human share at its Current State'+(una?', across the '+(n-una)+' assessed':'')+'; '+Math.round(mean(A.map(a=>HPCT[derivedCeil(a)])))+'% at the ceilings':'human share at the Current State, every activity at the Human-only baseline'):'human share at the ceilings, from 95 Human-only')+
@@ -1221,9 +1225,9 @@ function dashMain(){
    tile(k.ctl,'need a named control')+tile((org?A.filter(a=>ABCSTAGE[a.code]).length:0)+' of '+n,org?'assessed':'assessed: assessments are per organization')+'</div>';
   const leg=S.denc==='stage'?ST.map(s=>'<span><i class="db-sw" style="background:'+DOT[s]+'"></i>'+s+' ('+HPCT[s]+')</span>').join('')+(una?'<span><i class="db-sw u"></i>Unassessed ('+una+')</span>':''):S.denc==='cons'?CONSO.map(c=>'<span><i class="db-sw" style="background:'+CONSC[c]+'"></i>'+c+'</span>').join(''):Object.values(DBK).map(([l,c])=>'<span><i class="db-sw" style="background:'+c+'"></i>'+l+'</span>').join('');
   h+='<div class="card"><h3>The work, by process</h3><div class="sub">One square per activity, colored by '+({stage:'stage',cons:'Consequence of Error',dp:'control point'})[S.denc]+'. The figure on each card is its process&rsquo;s % H '+where+'. Click a card to open its activities.</div><div class="db-legend">'+leg+'</div><div class="db-grid">'+
-   DATA.groups.map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(p=>{const L=p.acts.map(c=>ACT[c]).filter(Boolean);
+   WGROUPS().map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(p=>{const L=p.acts.map(c=>ACT[c]).filter(Boolean);
      return '<div class="db-proc" onclick="dbOpen(\''+p.code+'\')"><div class="db-pn"><span><span class="code">'+p.code+'</span> '+esc(p.name)+'</span><span class="h">'+dbHs(L)+'</span></div><div class="db-cells">'+L.map(a=>'<i class="db-cell'+(dbU(a)?' u':'')+'" data-c="'+a.code+'" style="background:'+dbColor(a)+'"></i>').join('')+'</div></div>';}).join('')+'</div>').join('')+'</div></div>';
-  const bars=DATA.groups.map(([gc,gn])=>{const L=A.filter(a=>a.code.startsWith(gc+'.')),t={};L.forEach(a=>{const s=dbSt(a)||UNA;t[s]=(t[s]||0)+1});
+  const bars=WGROUPS().map(([gc,gn])=>{const L=A.filter(a=>a.code.startsWith(gc+'.')),t={};L.forEach(a=>{const s=dbSt(a)||UNA;t[s]=(t[s]||0)+1});
     return '<div class="row"><div><span class="code">'+gc+'</span> '+esc(gn)+'</div><div class="db-bar">'+ST.filter(s=>t[s]).map(s=>'<div data-t="'+esc(gc+' '+gn)+'<br>'+t[s]+' of '+L.length+' activities at '+s+'" style="flex:'+t[s]+';background:'+DOT[s]+';color:'+(rank(s)>=3?'#0D2D4F':'#fff')+'">'+(t[s]>1?t[s]:'')+'</div>').join('')+(t[UNA]?'<div class="u" data-t="'+esc(gc+' '+gn)+'<br>'+t[UNA]+' of '+L.length+' activities Unassessed" style="flex:'+t[UNA]+'">'+(t[UNA]>1?t[UNA]:'')+'</div>':'')+'</div><div class="h">'+dbHs(L,'% H')+'</div></div>';}).join('');
   h+='<div class="card"><h3>Stage mix by process group</h3><div class="sub">Share of each group&rsquo;s activities at each stage, '+where+'.</div><div class="db-legend">'+ST.map(s=>'<span><i class="db-sw" style="background:'+DOT[s]+'"></i>'+s+'</span>').join('')+'</div><div class="db-bars">'+bars+'</div></div>';
   const mx={};A.forEach(a=>{const key=a.cons+'|'+dbSt(a);mx[key]=(mx[key]||0)+1});const mmax=Math.max(...Object.values(mx));
@@ -1265,7 +1269,7 @@ function peopleDash(){
     tile(pct(top.reduce((x,r)=>x+cnt[r.name].A,0),N),'of accountability sits with '+top.map(r=>rn(r.name)).join(', '))+
     tile(hcAway+' of '+hcAll,'High or Critical activities done by a role other than the Accountable one')+tile(PA.filter(a=>!a.R.length||a.R.includes(a.A)).length,'activities where the Accountable role also does the work')+'</div>';
   const leg=pdLegend();
-  const groups=DATA.groups;
+  const groups=WGROUPS();
   if(S.playout==='proc') return h+peopleByProc(groups,leg);
   const panel=r=>{const n=r.name,c=cnt[n],hr=hRole(n);
     // By process group, then process, then activity, as in the other views (Tim, Oct 31, 2026).
@@ -1476,7 +1480,7 @@ function dataSide(){
   return '<div class="q">'+VIEWS[2].q+'</div>'+
    '<h5>Show</h5><div class="stack">'+[['dash','Dashboard'],['acts','Activities']].map(o=>'<button class="'+(S.dview===o[0]?'on':'')+'" onclick="setDView(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
    (dash?'<p style="margin-top:10px">'+(S.dlayout==='proc'?'The answer at a glance: one column per process group, one card per process, one row per work product and one square per activity, carrying its CRUD letter. Hover a square for the activity; click a card to open its activities.':'The answer at a glance: one column per system of record, one card per work product, one square per activity that relies on it. Hover a square for the activity; click a card for its checked and unchecked inputs.')+'</p>':'')+
-   '<p style="margin-top:10px">Each work product, the activities that produce it and every activity that relies on it. Once AI touches a work product, the person who relies on it next has to check it.</p>'+
+   '<p style="margin-top:10px">Each work product, the activities that produce it and every activity that relies on it. Once AI touches a work product, the person who relies on it next has to check it.</p>'+gselHtml()+
    (dash?'':'<h5>Show</h5>'+btns([['wp','By work product: who has to check it'],['act','By activity: what it creates, reads, updates and deletes']],'dmode'))+
    stageBtns()+
    '<h5>Terms</h5><p><b>AI-touched:</b> the most automated activity that produces it is at Augmentation or further.<br><b>Checked input:</b> an activity at Judgment, Augmentation or Oversight relies on an AI-touched work product, so a person at its control point checks it before acting.<br><b>Unchecked input:</b> the activity relying on it is at Agent-delegation or Automation with a High or Critical Consequence of Error, so no person is in between.</p>'+
@@ -1489,7 +1493,7 @@ function dataSide(){
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
 function dataMain(){
   if(S.dview==='dash') return dataDash();
-  const A=wpAnalysis(), touched=A.filter(x=>x.pts.length||x.ho.length), nvp=A.reduce((s,x)=>s+x.pts.length,0), nho=A.reduce((s,x)=>s+x.ho.length,0);
+  const A=wpScoped(), touched=A.filter(x=>x.pts.length||x.ho.length), nvp=A.reduce((s,x)=>s+x.pts.length,0), nho=A.reduce((s,x)=>s+x.ho.length,0);
   const roleCnt={};A.forEach(x=>x.pts.forEach(p=>ACT[p.c].Aroles.forEach(r=>roleCnt[r]=(roleCnt[r]||0)+1)));
   const hoActs=[...new Set(A.flatMap(x=>x.ho.map(h=>h.c)))].sort(nat);
   const where=S.stage==='Today'?(isOrg()?'At '+esc(ORGNAME())+'&rsquo;s Current State: each assessed activity at its assessed stage; Unassessed activities are read at their ceilings, Modeled':'At the Reference Model&rsquo;s Current State, the Human-only baseline. Choose an organization to see its Current State'):S.stage==='Human-only'?'At the Human-only baseline':S.stage==='Automation'?'Every activity at its Progression Ceiling':'Every activity up to '+S.stage+', or its ceiling if lower';
@@ -1519,7 +1523,7 @@ function dataMain(){
   }
   h+='<div class="card" style="padding:0;overflow-x:auto"><div style="padding:14px 18px 6px"><h3>By activity</h3><div class="sub">What each activity creates, reads, updates and deletes. Confirmed for all 118 activities.</div></div><table class="t"><thead><tr><th>Activity</th><th style="text-align:left">Creates</th><th style="text-align:left">Reads</th><th class="hide-s" style="text-align:left">Updates</th><th class="hide-s" style="text-align:left">Deletes</th></tr></thead><tbody>';
   let proc='';
-  DATA.acts.forEach(a=>{const x=CRUD.crud[a.code]||{C:[],R:[],U:[],D:[]};
+  WACTS().forEach(a=>{const x=CRUD.crud[a.code]||{C:[],R:[],U:[],D:[]};
     if(a.proc!==proc&&!a.proc.startsWith(a.code+' ')){proc=a.proc;h+='<tr class="tier"><td colspan="5">'+esc(proc)+'</td></tr>';}
     const cell=(ids,cls)=>'<td class="'+(cls||'')+'" style="text-align:left;font-size:12px">'+(ids.length?ids.map(i=>esc(WPN[i]?WPN[i].name:i)+(WPN[i]&&WPN[i].system?'<div class="small">'+esc(WPN[i].system)+'</div>':'')).join(''):'<span class="z">—</span>')+'</td>';
     h+='<tr><td><span class="code">'+a.code+'</span> '+esc(a.name)+'</td>'+cell(x.C)+cell(x.R)+cell(x.U,'hide-s')+cell(x.D,'hide-s')+'</tr>';});
@@ -1530,6 +1534,11 @@ function dataMain(){
 // One card per work product, grouped by system of record; a square per activity that relies on it (reads or updates
 // it while another activity produces it), colored by its check at the selected stage. Same rule as wpAnalysis (GR-046).
 const DDK={vp:['Checked input: a person checks it at a control point','#3A6FAE'],ho:['Unchecked input: High or Critical, no person sees every instance','#B8873F'],no:['No check: not AI-touched, or Low/Moderate work with no person','#E3E8F0']};
+// Data's work products narrowed to the process group: checked and unchecked inputs on its activities, and only the work
+// products its activities create, read, update or delete (Dec 7, 2026).
+function wpScoped(){const A=wpAnalysis();if(S.wg==='all')return A;
+  return A.filter(x=>Object.keys(CRUD.crud).some(c=>inWG(c)&&['C','R','U','D'].some(k=>CRUD.crud[c][k].includes(x.w.id))))
+    .map(x=>Object.assign({},x,{pts:x.pts.filter(q=>inWG(q.c)),ho:x.ho.filter(q=>inWG(q.c))}));}
 function ddRelies(x){const id=x.w.id,vp={},ho={};x.pts.forEach(q=>vp[q.c]=q.p);x.ho.forEach(q=>ho[q.c]=q.p);
   return Object.keys(CRUD.crud).filter(c=>ACT[c]&&CRUD.crud[c].R.concat(CRUD.crud[c].U).includes(id)&&x.prods.some(p=>p!==c)).sort(nat)
     .map(c=>({c,k:vp[c]?'vp':ho[c]?'ho':'no',p:vp[c]||ho[c]||x.top}));}
@@ -1547,15 +1556,15 @@ function ddLoad(A,where){let h='';
 }
 function dataDash(){
   if(S.dlayout==='proc') return dataByProc();
-  const A=wpAnalysis(),nvp=A.reduce((s,x)=>s+x.pts.length,0),nho=A.reduce((s,x)=>s+x.ho.length,0),touched=A.filter(x=>x.pts.length||x.ho.length);
+  const A=wpScoped(),nvp=A.reduce((s,x)=>s+x.pts.length,0),nho=A.reduce((s,x)=>s+x.ho.length,0),touched=A.filter(x=>x.pts.length||x.ho.length);
   const hoActs=[...new Set(A.flatMap(x=>x.ho.map(h=>h.c)))];
   const una=S.stage==='Today'?DATA.acts.filter(a=>!curOf(a)).length:0;
   const where=S.stage==='Today'?(isOrg()?'at '+esc(ORGNAME())+'&rsquo;s Current State':'at the Reference Model&rsquo;s Current State, the Human-only baseline')+(una?' (the '+una+' Unassessed read at their ceilings, Modeled)':''):S.stage==='Human-only'?'at the Human-only baseline':S.stage==='Automation'?'at the Progression Ceilings':'up to '+S.stage;
-  let h='<div class="tiles" style="margin-bottom:16px">'+tile(touched.length+' of '+CRUD.wps.length,'work products AI-touched where someone relies on them, '+where)+
+  let h='<div class="tiles" style="margin-bottom:16px">'+tile(touched.length+' of '+A.length,'work products AI-touched where someone relies on them, '+where)+
     tile(nvp,'checked inputs: a person checks AI-touched work at a control point')+tile(nho,'unchecked inputs into High or Critical work, on '+hoActs.length+' activit'+(hoActs.length===1?'y':'ies'))+
     tile(A.filter(x=>!ddRelies(x).length).length,'work products no other activity relies on')+'</div>';
-  const sys=[...new Set(CRUD.wps.map(w=>w.system))].sort((a,b)=>CRUD.wps.filter(w=>w.system===b).length-CRUD.wps.filter(w=>w.system===a).length||a.localeCompare(b));
-  const card=x=>{const L=ddRelies(x),quiet=!(x.pts.length||x.ho.length);
+  const sys=[...new Set(A.map(x=>x.w.system))].sort((a,b)=>CRUD.wps.filter(w=>w.system===b).length-CRUD.wps.filter(w=>w.system===a).length||a.localeCompare(b));
+  const card=x=>{const L=ddRelies(x).filter(r=>inWG(r.c)),quiet=!(x.pts.length||x.ho.length);
     return '<div class="dd-card'+(quiet?' quiet':'')+'" onclick="ddOpen(\''+x.w.id+'\')"><div class="dd-pn"><span>'+esc(x.w.name)+' <span class="code">'+x.w.id+'</span></span><span class="n" title="Checked inputs">'+(x.pts.length||'')+'</span></div>'+
       (L.length?'<div class="db-cells">'+L.map(r=>'<i class="db-cell" data-d="'+x.w.id+'|'+r.c+'|'+r.k+'|'+r.p+'" style="background:'+DDK[r.k][1]+'"></i>').join('')+'</div>':'<div class="dd-sub">No other activity relies on it</div>')+
       (x.ho.length?'<div class="dd-sub" style="color:#8A5A00">'+x.ho.length+' unchecked input'+(x.ho.length>1?'s':'')+'</div>':'')+'</div>';};
@@ -1577,12 +1586,12 @@ function ddOpen(id){S.dview='acts';S.dmode='wp';opened['w'+id]=true;render();
 const CRC={C:['Create','#0D2D4F','#fff'],U:['Update','#3A6FAE','#fff'],D:['Delete','#9CBBE0','#0D2D4F'],R:['Read','#E3E8F0','#0D2D4F']};
 const crudOf=(c,w)=>{const x=CRUD.crud[c];return x?['C','U','D','R'].filter(k=>x[k].includes(w)):[]};
 function dataByProc(){
-  const A=wpAnalysis(),AW=Object.fromEntries(A.map(x=>[x.w.id,x])),nvp=A.reduce((s,x)=>s+x.pts.length,0),nho=A.reduce((s,x)=>s+x.ho.length,0),touched=A.filter(x=>x.pts.length||x.ho.length);
+  const A=wpScoped(),AW=Object.fromEntries(A.map(x=>[x.w.id,x])),nvp=A.reduce((s,x)=>s+x.pts.length,0),nho=A.reduce((s,x)=>s+x.ho.length,0),touched=A.filter(x=>x.pts.length||x.ho.length);
   const hoActs=[...new Set(A.flatMap(x=>x.ho.map(h=>h.c)))];
   const una=S.stage==='Today'?DATA.acts.filter(a=>!curOf(a)).length:0;
   const where=S.stage==='Today'?(isOrg()?'at '+esc(ORGNAME())+'&rsquo;s Current State':'at the Reference Model&rsquo;s Current State, the Human-only baseline')+(una?' (the '+una+' Unassessed read at their ceilings, Modeled)':''):S.stage==='Human-only'?'at the Human-only baseline':S.stage==='Automation'?'at the Progression Ceilings':'up to '+S.stage;
   const chk=(w,c)=>{const x=AW[w];return x.pts.some(q=>q.c===c)?'vp':x.ho.some(q=>q.c===c)?'ho':'no'};
-  let h='<div class="tiles" style="margin-bottom:16px">'+tile(touched.length+' of '+CRUD.wps.length,'work products AI-touched where someone relies on them, '+where)+
+  let h='<div class="tiles" style="margin-bottom:16px">'+tile(touched.length+' of '+A.length,'work products AI-touched where someone relies on them, '+where)+
     tile(nvp,'checked inputs: a person checks AI-touched work at a control point')+tile(nho,'unchecked inputs into High or Critical work, on '+hoActs.length+' activit'+(hoActs.length===1?'y':'ies'))+
     tile(A.filter(x=>!ddRelies(x).length).length,'work products no other activity relies on')+'</div>';
   const leg=S.denc2==='crud'?Object.entries(CRC).map(([k,v])=>'<span><i class="pd-chip" style="display:inline-block;background:'+v[1]+';color:'+v[2]+'">'+k+'</i>'+v[0]+'</span>').join('')+'<span><i class="pd-chip n" style="display:inline-block"></i>Does not touch it</span>'
@@ -1597,8 +1606,8 @@ function dataByProc(){
     return '<div class="db-proc" onclick="dpOpenProc(\''+p.code+'\')"><div class="db-pn"><span><span class="code">'+p.code+'</span> '+esc(p.name)+'</span></div>'+
       '<div class="pp-own">'+ids.length+' work product'+(ids.length===1?'':'s')+(made?' · creates '+made:'')+' · '+L.length+' activit'+(L.length===1?'y':'ies')+'</div>'+
       (ids.length?'<div class="pp-mx">'+ids.map(w=>'<div><div class="dp-wn'+(ws[w].has('C')?' made':'')+'" title="'+escA(WPN[w].name+' · '+WPN[w].system)+'">'+esc(WPN[w].name)+' <span class="code">'+w+'</span></div><div class="pp-ch">'+L.map(a=>chip(a,w)).join('')+'</div></div>').join('')+'</div>':'<div class="small">No work products recorded.</div>')+'</div>';};
-  h+='<div class="card"><h3>Work products by process and activity &middot; All process groups</h3><div class="sub">Each process&rsquo;s CRUD broken out by activity: one row per work product, one square per activity, '+where+'. Click a card to open its activities.</div><div class="db-legend">'+leg+'</div><div class="pp-grid">'+
-    DATA.groups.map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(card).join('')+'</div>').join('')+'</div></div>';
+  h+='<div class="card"><h3>Work products by process and activity &middot; '+(S.wg==='all'?'All process groups':S.wg+' '+esc(DATA.groups.find(g=>g[0]===S.wg)[1]))+'</h3><div class="sub">Each process&rsquo;s CRUD broken out by activity: one row per work product, one square per activity, '+where+'. Click a card to open its activities.</div><div class="db-legend">'+leg+'</div><div class="pp-grid">'+
+    WGROUPS().map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(card).join('')+'</div>').join('')+'</div></div>';
   h+=ddLoad(A,where);
   return h;
 }
@@ -1617,7 +1626,7 @@ function findSide(){
   if(S.fview==='ready') return rdySide();
   return '<div class="q">'+VIEWS[3].q+'</div>'+
    '<h5>Show</h5><div class="stack">'+[['ready','Readiness'],['dash','Findings map'],['sum','Summary and exceptions']].map(o=>'<button class="'+(S.fview===o[0]?'on':'')+'" onclick="setFView(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-   (dash?'<p style="margin-top:10px">Every finding on one map: one column per process group, one card per process, one square per activity, colored by the most serious finding on it'+(org?' for '+esc(ORGNAME())+', at its Current State':', with every activity at its Progression Ceiling')+'. Hover a square for all its findings; click a card or square to open the activity in Work.</p>':'<p style="margin-top:10px">'+(org?'Where '+esc(ORGNAME())+' departs from the reference, and the few items that need a decision. Every number is read from its assessment and override records.':'The reference at a glance, drawn from the other three views, and the latest change made to it. Select an organization for its executive summary and exceptions.')+'</p>')+
+   (dash?'<p style="margin-top:10px">Every finding on one map: one column per process group, one card per process, one square per activity, colored by the most serious finding on it'+(org?' for '+esc(ORGNAME())+', at its Current State':', with every activity at its Progression Ceiling')+'. Hover a square for all its findings; click a card or square to open the activity in Work.</p>'+gselHtml():'<p style="margin-top:10px">'+(org?'Where '+esc(ORGNAME())+' departs from the reference, and the few items that need a decision. Every number is read from its assessment and override records.':'The reference at a glance, drawn from the other three views, and the latest change made to it. Select an organization for its executive summary and exceptions.')+'</p>')+
    (!dash?'<h5>Show</h5>'+btns([['exec','Executive summary'],['exc','Exceptions report']],'fmode'):'')+
    '<div class="pl"><a href="../wip/requirements_register.html">Requirements Register</a>: what Tim and GiGi have decided and what still needs a decision.<br><a href="../wip/production_changelog.html">Change log</a>: every change made to the reference, and why.</div>'+
    '<div class="replaces">Replaces <b>Exceptions Report</b>: the same report, printable, with two more sections (elements past their own ceilings, GR-058, and named controls needed, GR-054). It is also where the executive summary (GR-056) and the reference stress tests live.</div>';
@@ -1746,10 +1755,10 @@ function rdySide(){const org=isOrg();
   const opts=[['gate','Readiness Gate'],['te','Technical / process'],['role','Role readiness'],['org','Organizational readiness'],['over','Governance oversight'],['gdp','Decision point record']];
   return '<div class="q">Is each activity ready for its next step?</div>'+
    '<h5>Show</h5><div class="stack">'+[['ready','Readiness'],['dash','Findings map'],['sum','Summary and exceptions']].map(o=>'<button class="'+(S.fview===o[0]?'on':'')+'" onclick="setFView(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-   '<p style="margin-top:10px">'+(org?'One square per activity, colored by the Readiness Gate for its next step: the step after '+esc(ORGNAME())+'&rsquo;s Current State. A dashed square has nothing assessed for that step yet, so the map doubles as the list of what to assess next. Hover a square for what holds it; click it to open its gate in Work.':'Readiness is assessed per organization and cannot be modeled, so in the Reference Model every next step shows as Not yet assessed: each activity starts at the Human-only baseline. Choose an organization to assess its Readiness Gates.')+'</p>'+
+   '<p style="margin-top:10px">'+(org?'One square per activity, colored by the Readiness Gate for its next step: the step after '+esc(ORGNAME())+'&rsquo;s Current State. A dashed square has nothing assessed for that step yet, so the map doubles as the list of what to assess next. Hover a square for what holds it; click it to open its gate in Work.':'Readiness is assessed per organization and cannot be modeled, so in the Reference Model every next step shows as Not yet assessed: each activity starts at the Human-only baseline. Choose an organization to assess its Readiness Gates.')+'</p>'+gselHtml()+
    '<h5>Color the squares by</h5><div class="stack">'+opts.map(o=>'<button class="'+(rEnc()===o[0]?'on':'')+'" onclick="S.renc=\''+o[0]+'\';render()">'+o[1]+'</button>').join('')+'</div>'+
    '<h5>Reading it</h5><p>The gate clears only when every check clears: Technical / process, Role readiness, Organizational readiness and, on High or Critical work, Governance oversight. Once any check for the step is assessed, one not yet assessed counts as Insufficient Evidence, which holds the step (gray is never converted).</p>';}
-function rdyMain(){const org=isOrg(),A=DATA.acts,K=RDYK[rEnc()],G={};A.forEach(a=>G[a.code]=rdyGate(a));
+function rdyMain(){const org=isOrg(),A=WACTS(),K=RDYK[rEnc()],G={};A.forEach(a=>G[a.code]=rdyGate(a));
   const key=a=>rdyKey(a,G[a.code]),KM=Object.fromEntries(K.k.map(x=>[x[0],x])),cnt={};K.k.forEach(x=>cnt[x[0]]=0);A.forEach(a=>cnt[key(a)]++);
   const sw=x=>'<i class="db-sw'+(x[0]==='none'?' u':'')+'" style="background:'+x[2]+'"></i>';
   const tip=a=>{const g=G[a.code],t='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>'+(org?'Current State '+(g.cur||'not assessed')+(g.to?' &rarr; next step '+g.to:'')+' &middot; ':'')+a.cons+'<br>'+K.t+': '+KM[key(a)][1];
@@ -1764,7 +1773,7 @@ function rdyMain(){const org=isOrg(),A=DATA.acts,K=RDYK[rEnc()],G={};A.forEach(a
   const fig=L=>rEnc()==='gdp'?L.filter(a=>key(a)==='miss').length:L.filter(a=>['not','ins'].includes(key(a))).length;
   h+='<div class="card"><h3>'+(rEnc()==='gdp'?'Decision point records, by process':'Readiness for the next step, by process')+'</h3><div class="sub">One square per activity, colored by '+K.t.toLowerCase()+(rEnc()==='gdp'?'':' for its next step')+'. The figure on each card is how many of its activities '+(rEnc()==='gdp'?'have a record missing a required field':'are held')+'. Click a square to open it in Work.</div>'+
    '<div class="db-legend">'+K.k.filter(x=>cnt[x[0]]).map(x=>'<span>'+sw(x)+esc(x[1])+' ('+cnt[x[0]]+')</span>').join('')+'</div><div class="db-grid">'+
-   DATA.groups.map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(p=>{const L=p.acts.map(c=>ACT[c]).filter(Boolean),n=fig(L);
+   WGROUPS().map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(p=>{const L=p.acts.map(c=>ACT[c]).filter(Boolean),n=fig(L);
      return '<div class="db-proc" onclick="dbOpen(\''+p.code+'\')"><div class="db-pn"><span><span class="code">'+p.code+'</span> '+esc(p.name)+'</span><span class="h"'+(n?'':' style="color:var(--lgray)"')+'>'+n+'</span></div><div class="db-cells">'+
        L.map(a=>'<i class="db-cell'+(key(a)==='none'?' u':'')+'" data-t="'+tip(a)+'" onclick="event.stopPropagation();rdyOpen(\''+p.code+'\',\''+a.code+'\')" style="background:'+KM[key(a)][2]+'"></i>').join('')+'</div></div>';}).join('')+'</div>').join('')+'</div></div>';
   if(org&&rEnc()!=='gdp'){const why={};A.forEach(a=>(G[a.code].why||[]).forEach(w=>{const n=w.replace(/: .*$/,'');(why[n]=why[n]||{not:0,ins:0,n:0}).n++;why[n][/Not (met|Ready)$/.test(w)?'not':'ins']++;}));
@@ -1777,7 +1786,7 @@ function rdyMain(){const org=isOrg(),A=DATA.acts,K=RDYK[rEnc()],G={};A.forEach(a
 function rdyOpen(code,act){try{P.setView('work')}catch(e){S.view='work'}
   const a=ACT[act],g=rdyGate(a);S.wsel[act]=rEnc()==='gdp'||g.top||g.k==null?{t:'dp',k:0}:{t:'gate',k:g.k};dbOpen(code);}
 function findDash(){
-  const org=isOrg(),F=findAll(),L=DATA.acts,cnt={};FDK.forEach(k=>cnt[k[0]]=0);
+  const org=isOrg(),F=findAll(),L=WACTS(),cnt={};FDK.forEach(k=>cnt[k[0]]=0);
   L.forEach(a=>F[a.code].forEach(k=>cnt[k]++));
   const top=k=>L.filter(a=>F[a.code][0]===k).length,flagged=L.filter(a=>F[a.code][0]!=='none').length;
   let h='<div class="tiles" style="margin-bottom:16px">'+
@@ -1789,11 +1798,11 @@ function findDash(){
   const leg=used.map(k=>'<span><i class="db-sw" style="background:'+k[2]+'"></i>'+k[1]+(k[0]==='none'?'':' ('+cnt[k[0]]+')')+'</span>').join('')+
     (org?'':'<span><i class="db-sw u"></i>Past the ceiling, element, readiness and step evidence findings: not yet assessed (per organization)</span>');
   h+='<div class="card"><h3>Findings, by process</h3><div class="sub">One square per activity, colored by its most serious finding'+(org?', for '+esc(ORGNAME())+' at its Current State':', at the Progression Ceilings')+'. The figure on each card is how many of its activities have a finding.</div><div class="db-legend">'+leg+'</div><div class="db-grid">'+
-    DATA.groups.map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(p=>{const PL=p.acts.map(c=>ACT[c]).filter(Boolean),n=PL.filter(a=>F[a.code][0]!=='none').length;
+    WGROUPS().map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(p=>{const PL=p.acts.map(c=>ACT[c]).filter(Boolean),n=PL.filter(a=>F[a.code][0]!=='none').length;
       return '<div class="db-proc" onclick="fdOpen(\''+p.code+'\')"><div class="db-pn"><span><span class="code">'+p.code+'</span> '+esc(p.name)+'</span><span class="h"'+(n?'':' style="color:var(--lgray)"')+'>'+n+'</span></div><div class="db-cells">'+
         PL.map(a=>'<i class="db-cell" data-f="'+a.code+'" onclick="event.stopPropagation();fdOpen(\''+p.code+'\',\''+a.code+'\')" style="background:'+FDM[F[a.code][0]][2]+'"></i>').join('')+'</div></div>';}).join('')+'</div>').join('')+'</div></div>';
   // Findings by process group: activities by their most serious finding.
-  const rows=DATA.groups.map(([gc,gn])=>{const G=L.filter(a=>a.code.startsWith(gc+'.')),t={};G.forEach(a=>{const k=F[a.code][0];t[k]=(t[k]||0)+1});
+  const rows=WGROUPS().map(([gc,gn])=>{const G=L.filter(a=>a.code.startsWith(gc+'.')),t={};G.forEach(a=>{const k=F[a.code][0];t[k]=(t[k]||0)+1});
     return '<div class="row"><div><span class="code">'+gc+'</span> '+esc(gn)+'</div><div class="db-bar">'+FDK.filter(k=>t[k[0]]).map(k=>'<div data-t="'+esc(gc+' '+gn)+'<br>'+t[k[0]]+' of '+G.length+': '+k[1]+'" style="flex:'+t[k[0]]+';background:'+k[2]+';color:'+k[3]+'">'+(t[k[0]]>1?t[k[0]]:'')+'</div>').join('')+'</div><div class="h">'+G.filter(a=>F[a.code][0]!=='none').length+' of '+G.length+'</div></div>';}).join('');
   h+='<div class="card"><h3>Findings by process group</h3><div class="sub">Each group&rsquo;s activities by their most serious finding.</div><div class="db-bars">'+rows+'</div></div>';
   return h;
@@ -2023,7 +2032,7 @@ window.fvRefresh=function(){loadABC();render();};
 // Every view opens on its dashboard each time it is opened (Tim, Nov 17, 2026). A square or card that opens an
 // activity switches the view first and then shows the activities, so it is not undone here.
 const DASH={work:()=>{S.wmode='dash'},people:()=>{S.pmode='pdash'},data:()=>{S.dview='dash'},findings:()=>{S.fview='ready';S.renc='gate'}};
-window.fvShow=function(v){if(v){S.view=v;if(DASH[v])DASH[v]();}window.fvRefresh();};
+window.fvShow=function(v){if(v){S.view=v;S.wg='all';if(DASH[v])DASH[v]();}window.fvRefresh();};
 {const v=new URLSearchParams(location.search).get('view');if(v)S.view=v;}
 loadABC();render();
 
