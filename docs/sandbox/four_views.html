@@ -166,6 +166,8 @@ table.t{width:100%;border-collapse:collapse}
 .mt.unk{background:#FEF3C7;color:#8A5A00}.mt.theirs{background:#EEF1F6;color:var(--lgray)}.mt.diff{background:#EDE7F6;color:#5B3C9A}
 .tg{display:inline-block;width:12px;color:var(--navy);font-weight:700}
 .t tr.tier.proc td{font-weight:400;color:var(--dark);font-size:13px;padding-top:9px;padding-bottom:9px}
+/* Process group heading in every activity detail table: the process rows' size, semibold navy (Tim, Dec 7, 2026) */
+.t tr.tier.grp td{font-size:13px;font-weight:600;color:var(--navy-d);background:#DDE7F3;padding-top:9px;padding-bottom:9px}.t tr.tier.grp .code{font-weight:600;margin-right:6px}
 .prow{display:flex;align-items:flex-start;gap:12px}
 .prow .pn{flex:1;min-width:0;line-height:18px;font-weight:400}
 .prow .pn .tg,.prow .pn .code{font-weight:400}
@@ -375,6 +377,9 @@ const PROCS=SRC.PCF7.groups.flatMap(g=>g.l3.map(l3=>({code:l3.code,name:l3.name,
 const inWG=c=>S.wg==='all'||String(c&&c.code||c).startsWith(S.wg+'.');
 const WGROUPS=()=>S.wg==='all'?DATA.groups:DATA.groups.filter(g=>g[0]===S.wg);
 const WACTS=()=>DATA.acts.filter(inWG);
+// A process group heading row for the activity detail tables.
+const grpOf=c=>String(c).split('.').slice(0,2).join('.');
+function grpRow(gc,cols){const g=DATA.groups.find(x=>x[0]===gc);return '<tr class="tier grp"><td colspan="'+cols+'"><span class="code">'+gc+'</span>'+esc(g?g[1]:'')+'</td></tr>';}
 function gselHtml(){return '<h5>Process group</h5><select class="gsel" onchange="S.wg=this.value;render()"><option value="all">All process groups</option>'+DATA.groups.map(g=>'<option value="'+g[0]+'"'+(S.wg===g[0]?' selected':'')+'>'+g[0]+' '+esc(g[1])+'</option>').join('')+'</select>';}
 // Activities with a logged ceiling change, for the Change history link.
 const CHIST=[...new Set((SRC.CHANGE_LOG||[]).filter(e=>/^wr-/.test(e.kind||'')&&e.target&&e.target.activity).flatMap(e=>String(e.target.activity).split(/,\s*/)))];
@@ -1181,9 +1186,10 @@ function workMain(){
   }
   h+='<div class="card"><h3>What this shows</h3><ul class="find">'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
   h+='<div class="card" style="padding:0;overflow-x:auto"><table class="t wt"><thead><tr><th><div class="ahead hd"><span>Activity <span style="font-weight:400;text-transform:none;letter-spacing:0">&mdash; click a step, an arrow, the lock, the control point or the rating</span></span><span class="aright">'+''+'<span class="col cdp">Control point</span><span class="col ccoe">Consequence of Error</span></span></div></th></tr>'+'</thead><tbody>';
-  let proc='';
+  let proc='',grp='';
   L.forEach(a=>{
     const head=!a.proc.startsWith(a.code+' ');
+    if(grpOf(a.code)!==grp){grp=grpOf(a.code);h+=grpRow(grp,1);}
     if(a.proc!==proc&&head){proc=a.proc;h+=procRow(proc);}
     if(head&&!opened['p'+l3Of(a)]) return;
     const pe=pastEls(a), box=infoBox(a);
@@ -1317,7 +1323,7 @@ function peopleActs(){
   let h='<div class="card"><h3>'+(SC.all?'All process groups':S.wg+' '+esc(groups[0][1]))+'</h3><div class="sub">'+SC.N+' activities in '+ps.length+' processes, by process group, process, role and activity. Click the + to open a process.</div><div class="db-legend" style="margin-bottom:0">'+leg+'</div></div>';
   h+='<div class="card" style="padding:0;overflow-x:auto"><table class="t pa"><thead><tr><th>Process <span style="font-weight:400;text-transform:none;letter-spacing:0">&mdash; then each role and the activities it holds</span></th><th style="text-align:left">Owner</th><th class="hide-s">Roles</th><th class="hide-s">Activities</th></tr></thead><tbody>';
   groups.forEach(([gc,gn])=>{
-    if(SC.all) h+='<tr class="tier"><td colspan="4"><span class="code">'+gc+'</span> '+esc(gn)+'</td></tr>';
+    h+=grpRow(gc,4);
     PROCS.filter(p=>p.g===gc&&p.acts.length).forEach(p=>{
       const L=p.acts.map(c=>ACT[c]).filter(Boolean),x=procRaci(p),k='pa'+p.code,o=opened[k];
       const rows=x.rows.filter(r=>cat.includes(r.r)&&(S.prows==='all'||r.letter!=='C'&&r.letter!=='I'));
@@ -1522,8 +1528,9 @@ function dataMain(){
     return h+'</tbody></table></div>';
   }
   h+='<div class="card" style="padding:0;overflow-x:auto"><div style="padding:14px 18px 6px"><h3>By activity</h3><div class="sub">What each activity creates, reads, updates and deletes. Confirmed for all 118 activities.</div></div><table class="t"><thead><tr><th>Activity</th><th style="text-align:left">Creates</th><th style="text-align:left">Reads</th><th class="hide-s" style="text-align:left">Updates</th><th class="hide-s" style="text-align:left">Deletes</th></tr></thead><tbody>';
-  let proc='';
+  let proc='',grp='';
   WACTS().forEach(a=>{const x=CRUD.crud[a.code]||{C:[],R:[],U:[],D:[]};
+    if(grpOf(a.code)!==grp){grp=grpOf(a.code);h+=grpRow(grp,5);}
     if(a.proc!==proc&&!a.proc.startsWith(a.code+' ')){proc=a.proc;h+='<tr class="tier"><td colspan="5">'+esc(proc)+'</td></tr>';}
     const cell=(ids,cls)=>'<td class="'+(cls||'')+'" style="text-align:left;font-size:12px">'+(ids.length?ids.map(i=>esc(WPN[i]?WPN[i].name:i)+(WPN[i]&&WPN[i].system?'<div class="small">'+esc(WPN[i].system)+'</div>':'')).join(''):'<span class="z">—</span>')+'</td>';
     h+='<tr><td><span class="code">'+a.code+'</span> '+esc(a.name)+'</td>'+cell(x.C)+cell(x.R)+cell(x.U,'hide-s')+cell(x.D,'hide-s')+'</tr>';});
