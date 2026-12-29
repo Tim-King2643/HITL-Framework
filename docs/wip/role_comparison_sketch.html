@@ -65,7 +65,7 @@ table.g{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
   <h5>How it reads the data</h5>
   <ul>
     <li><b>% H</b> is the People view&rsquo;s figure: the average over the activities the role is Accountable for.</li>
-    <li><b>What remains</b> is what a person still does at each stage, as in the People view: in every instance up to Augmentation, approves every instance at Oversight, handles flagged exceptions at Agent-delegation; the Accountable role also receives High or Critical exceptions (GR-029&rsquo;s recommended routing).</li>
+    <li><b>What remains</b> is what a person still does at each stage, as in the People view: in every instance up to Augmentation, approves every instance at Oversight, handles flagged exceptions at Agent-delegation; the Accountable role also receives High or Critical exceptions (BR-07). Work a role is Accountable for while another role does it is counted on its own line, so a role that is only Accountable, such as CHRO, is not read as having nothing left.</li>
     <li><b>The decision in each line</b> is the activity&rsquo;s control element, from its work elements.</li>
     <li><b>What is at stake</b> comes from the Consequence of Error factors that decided each rating.</li>
   </ul>
@@ -111,20 +111,22 @@ const ROLES=[...new Set(acts.flatMap(a=>[a.A].concat(a.R)))].filter(n=>acts.some
 function profile(n,where){
   const at=a=>where==='base'?'Human-only':ceil(a);
   const own=acts.filter(a=>a.A===n),h=own.length?Math.round(own.reduce((s,a)=>s+HPCT[at(a)],0)/own.length):null;
-  const items=[];let answer=[];
+  const items=[];let answer=[],over=[];
   acts.forEach(a=>{const s=at(a),w=workers(a),isA=a.A===n,isW=w.includes(n);let k=null;
     if(rank(s)<=2){if(isW)k='work';}
     else if(s==='Oversight'){if(isW)k='approve';}
     else if(s==='Agent-delegation'){if(isW)k='exc';else if(isA&&HC[a.cons])k='escIn';}
     else if(s==='Automation'&&isA)answer.push(a);
-    if(k)items.push({a,k,s});});
+    if(k)items.push({a,k,s});else if(isA&&s!=='Automation')over.push({a,k:'over',s});});  // over: Accountable while another role has the work
   const hc=items.filter(x=>HC[x.a.cons]).length;
-  const fac={};items.filter(x=>HC[x.a.cons]).forEach(x=>x.a.cf.forEach(f=>fac[f]=(fac[f]||0)+1));
+  // A role with no work in hand is read on what it answers for instead.
+  const only=!items.length&&over.length>0,stake=only?over:items,overHC=over.filter(x=>HC[x.a.cons]).length;
+  const fac={};stake.filter(x=>HC[x.a.cons]).forEach(x=>x.a.cf.forEach(f=>fac[f]=(fac[f]||0)+1));
   const facTop=Object.entries(fac).sort((p,q)=>q[1]-p[1]);
   const recs=own.filter(a=>GDP[a.code]),recsHC=recs.filter(a=>HC[a.cons]).length;
   const rel=items.filter(x=>x.a.f.includes('relational')||x.a.f.includes('floor')).length;
   const mix={};own.forEach(a=>{const s=at(a);mix[s]=(mix[s]||0)+1;});
-  return {n,h,own,items,answer,hc,facTop,recs,recsHC,rel,mix,byK:k=>items.filter(x=>x.k===k)};}
+  return {n,h,own,items,answer,over,overHC,only,stake,hc,facTop,recs,recsHC,rel,mix,byK:k=>items.filter(x=>x.k===k)};}
 const base=n=>profile(n,'base');
 
 const PAIRS=(()=>{const P=ROLES.map(n=>profile(n,'ceil')).filter(p=>p.own.length>=3);const out=[];
@@ -135,16 +137,18 @@ const PAIRS=(()=>{const P=ROLES.map(n=>profile(n,'ceil')).filter(p=>p.own.length
 let R1=PAIRS[0][0],R2=PAIRS[0][1],WHERE='ceil';
 
 const consChip=c=>'<span class="cons" style="background:'+CC[c]+'">'+c+'</span>';
-const KL={work:'In every instance',approve:'Approves every instance',exc:'Handles flagged exceptions',escIn:'Receives High or Critical exceptions'};
+const KL={work:'In every instance',approve:'Approves every instance',exc:'Handles flagged exceptions',escIn:'Receives High or Critical exceptions',over:'Answers for work another role does'};
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
 function workCell(p){const L=[];['work','approve','exc','escIn'].forEach(k=>{const n=p.byK(k).length;if(n)L.push(KL[k]+': <b>'+n+'</b>');});
   if(p.answer.length)L.push('Answerable with no person in the instance: <b>'+p.answer.length+'</b>');
-  const top=p.items.filter(x=>x.k!=='escIn').slice().sort((x,y)=>rank4(y.a.cons)-rank4(x.a.cons)).slice(0,3).map(x=>ctl(x.a)).filter(Boolean);
-  return (L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<span class="none">Nothing left with a person.</span>')+(top.length?'<div class="ex">Most consequential: '+top.map(t=>esc(t.charAt(0).toLowerCase()+t.slice(1))).join('; ')+'.</div>':'');}
+  if(p.over.length)L.push('Answers for work another role does: <b>'+p.over.length+'</b>');
+  const top=p.stake.filter(x=>x.k!=='escIn').slice().sort((x,y)=>rank4(y.a.cons)-rank4(x.a.cons)).slice(0,3).map(x=>ctl(x.a)).filter(Boolean);
+  return (p.only?'<div>Accountable only: it does none of the work itself.</div>':'')+(L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<span class="none">Nothing left with a person.</span>')+(top.length?'<div class="ex">Most consequential: '+top.map(t=>esc(t.charAt(0).toLowerCase()+t.slice(1))).join('; ')+'.</div>':'');}
 const rank4=c=>['Low','Moderate','High','Critical'].indexOf(c);
 function consCell(p,b){const L=[];
-  L.push('<b>'+p.hc+'</b> of '+p.items.length+' activities left with a person are High or Critical ('+pct(p.hc,p.items.length)+(WHERE==='ceil'?'; '+pct(b.hc,b.items.length)+' at the Human-only baseline':'')+')');
-  if(p.facTop.length)L.push('At stake in that work: '+p.facTop.slice(0,3).map(([f,n])=>CF[f]+' ('+n+')').join(', '));
+  if(p.items.length)L.push('<b>'+p.hc+'</b> of '+p.items.length+' activities left with a person are High or Critical ('+pct(p.hc,p.items.length)+(WHERE==='ceil'?'; '+pct(b.hc,b.items.length)+' at the Human-only baseline':'')+')');
+  if(p.over.length)L.push('<b>'+p.overHC+'</b> of the '+p.over.length+' activit'+(p.over.length===1?'y':'ies')+' it answers for while another role does the work '+(p.overHC===1?'is':'are')+' High or Critical');
+  if(p.facTop.length)L.push((p.only?'At stake in what it answers for: ':'At stake in that work: ')+p.facTop.slice(0,3).map(([f,n])=>CF[f]+' ('+n+')').join(', '));
   if(p.rel)L.push('<b>'+p.rel+'</b> where a person stays by judgment or relationship (judgment floor or relational stakes)');
   L.push('Owns <b>'+p.recs.length+'</b> decision point record'+(p.recs.length===1?'':'s')+(p.recsHC?', '+p.recsHC+' High or Critical':''));
   if(p.answer.length)L.push('Answers for <b>'+p.answer.length+'</b> activit'+(p.answer.length===1?'y':'ies')+' no person touches (accountability concentration, GR-030)');
@@ -152,10 +156,10 @@ function consCell(p,b){const L=[];
 function topFac(p){return p.facTop.slice(0,2).map(([f])=>CF[f]);}
 function contrast(p,q){
   const d=Math.abs(p.h-q.h),same=d===0?'Both land at '+p.h+'% H':d<=3?'Both land at about '+Math.round((p.h+q.h)/2)+'% H ('+p.h+' and '+q.h+')':p.n+' lands at '+p.h+'% H and '+q.n+' at '+q.h;
-  const say=x=>x.n+' keeps '+x.items.length+' activit'+(x.items.length===1?'y':'ies')+' with a person, '+pct(x.hc,x.items.length)+' of them High or Critical'+(topFac(x).length?', where what is at stake is mostly '+lstw(topFac(x)):'')+(x.answer.length?', and answers for '+x.answer.length+' that no person touches':'');
+  const say=x=>x.only?x.n+' does none of the work itself and answers for '+x.over.length+' activit'+(x.over.length===1?'y':'ies')+' another role does, '+x.overHC+' of them High or Critical'+(topFac(x).length?', where what is at stake is mostly '+lstw(topFac(x)):'')+(x.answer.length?', and for '+x.answer.length+' that no person touches':''):x.n+' keeps '+x.items.length+' activit'+(x.items.length===1?'y':'ies')+' with a person, '+pct(x.hc,x.items.length)+' of them High or Critical'+(topFac(x).length?', where what is at stake is mostly '+lstw(topFac(x)):'')+(x.answer.length?', and answers for '+x.answer.length+' that no person touches':'');
   return same+(WHERE==='ceil'?' at their ceilings':' at the Human-only baseline')+'. '+say(p)+'. '+say(q)+'.';}
 function detail(p){
-  const groups=['work','approve','exc','escIn'].map(k=>[k,p.byK(k)]).filter(([k,L])=>L.length);
+  const groups=['work','approve','exc','escIn'].map(k=>[k,p.byK(k)]).concat([['over',p.over]]).filter(([k,L])=>L.length);
   return '<div><div class="rh">'+esc(p.n)+'</div>'+
     '<div class="bar">'+ST.filter(s=>p.mix[s]).map(s=>'<i style="width:'+(100*p.mix[s]/p.own.length)+'%;background:'+SC[s]+'" title="'+s+': '+p.mix[s]+'"></i>').join('')+'</div>'+
     '<div class="sub" style="margin:2px 0 0">Its '+p.own.length+' Accountable activities by stage'+(WHERE==='ceil'?' at the ceiling':'')+'.</div>'+
@@ -173,7 +177,7 @@ function render(){
    '<div class="card"><h3>Side by side</h3><div class="sub">GiGi&rsquo;s table (GR-027), computed for '+(WHERE==='ceil'?'every activity at its Progression Ceiling':'the Human-only baseline')+'.</div>'+
      '<table class="g"><tr><th style="width:19%">Role</th><th>Likely human work that remains</th><th style="width:41%">Potential human consequence</th></tr>'+row(p,pb)+row(q,qb)+'</table>'+
      '<p class="lede" style="margin-top:12px">'+esc(contrast(p,q))+'</p></div>'+
-   '<div class="card"><h3>The work behind each row</h3><div class="sub">Each activity a person still holds, most consequential first, with the decision it carries (the activity&rsquo;s control element).</div><div class="cols">'+detail(p)+detail(q)+'</div>'+
+   '<div class="card"><h3>The work behind each row</h3><div class="sub">Each activity the role still holds or answers for, most consequential first, with the decision it carries (the activity&rsquo;s control element).</div><div class="cols">'+detail(p)+detail(q)+'</div>'+
      '<div class="leg">'+Object.keys(SC).map(s=>'<span style="--c:'+SC[s]+'">'+s+'</span>').join('')+'</div></div>';
 }
 window.setRoles=()=>{R1=document.getElementById('r1').value;R2=document.getElementById('r2').value;render();};

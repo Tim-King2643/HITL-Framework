@@ -445,8 +445,8 @@ function duties(a,s){
   return d;
 }
 function tally(target,L){
-  const roles={}; DATA.roles.forEach(r=>roles[r.name]={acc:0,resp:0,work:0,approve:0,exc:0,escIn:0,answer:0,left:0,leftHC:0,acts:[],racts:[]});
-  const org={every:0,approve:0,exc:0,none:0,escHC:0,escMoved:0,una:0};
+  const roles={}; DATA.roles.forEach(r=>roles[r.name]={acc:0,resp:0,work:0,approve:0,exc:0,escIn:0,answer:0,over:0,overHC:0,overCP:0,left:0,leftHC:0,acts:[],racts:[]});
+  const org={every:0,approve:0,exc:0,none:0,escHC:0,escMoved:0,una:0},DPM=dpAnalysis();
   (L||DATA.acts).forEach(a=>{
     const c=ceilOf(a), s=target==='Today'?curOf(a):target==='Human-only'?'Human-only':(rank(target)<rank(c)?target:c);
     if(!s){org.una++; a.Aroles.forEach(r=>{if(roles[r]){roles[r].acc++;roles[r].racts.push({a,k:'A'})}}); a.R.forEach(r=>{if(roles[r]){roles[r].resp++;roles[r].racts.push({a,k:'R'})}}); return;}
@@ -454,7 +454,8 @@ function tally(target,L){
     a.Aroles.forEach(r=>{if(roles[r]){roles[r].acc++;roles[r].racts.push({a,k:'A'})}});
     a.R.forEach(r=>{if(roles[r]){roles[r].resp++;roles[r].racts.push({a,k:'R'})}});
     Object.entries(duties(a,s)).forEach(([r,k])=>{const R=roles[r];if(!R)return;
-      if(k==='answer'){ if(s==='Automation') R.answer++; } else { R[k]++; R.left++; if(HC[a.cons]) R.leftHC++; }
+      // over: Accountable while another role has the work in hand. Counted apart from left, so GR-029 and GR-030 are unchanged by it.
+      if(k==='answer'){ if(s==='Automation') R.answer++; else { R.over++; if(HC[a.cons]) R.overHC++; if(DPM[a.code].dp) R.overCP++; } } else { R[k]++; R.left++; if(HC[a.cons]) R.leftHC++; }
       R.acts.push({code:a.code,name:a.name,s,k,cons:a.cons,acc:a.Aroles.includes(r)});
     });
   });
@@ -559,15 +560,18 @@ function peopleMain(){
     const appr=names.filter(n=>R[n].approve).sort((x,y)=>R[y].approve-R[x].approve);
     if(appr.length) f.push('<b>Per-instance approval.</b> '+o.approve+' activities need a person to approve every instance, mostly '+appr.slice(0,3).map(n=>n+' ('+R[n].approve+')').join(', ')+'.');
   }
+  // Roles that are only Accountable at this stage: no work in hand, but not nothing left.
+  const only=names.filter(n=>!R[n].left&&R[n].over).sort((x,y)=>R[y].over-R[x].over);
+  if(only.length) f.push('<b>Accountable only.</b> '+only.map(n=>n+' does none of the work itself and answers for '+R[n].over+' activit'+(R[n].over===1?'y':'ies')+' another role does'+(R[n].overHC?', '+R[n].overHC+' of them High or Critical':'')+(R[n].overCP?' ('+(R[n].overCP===R[n].over?(R[n].over===1?'a control point':'all control points'):R[n].overCP+' control point'+(R[n].overCP===1?'':'s'))+' it anchors)':'')).join('; ')+'. What is left for '+(only.length===1?'this role':'these roles')+' is the accountability, not the work.');
   h+='<div class="card"><h3>What this shows</h3><ul class="find">'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
-  h+='<div class="card" style="padding:0;overflow-x:auto"><div style="padding:14px 18px 6px"><h3>By role</h3><div class="sub">Highlighted cells changed from the Human-only baseline. The share counts only the activities the role still has a hand in (doing, approving or handling exceptions), with how many after it. Click a role for its activities.</div></div><table class="t"><thead><tr><th>Role</th><th>Accountable</th><th>In every instance</th><th>Approves every instance</th><th>Handles flagged exceptions</th><th class="hide-s">Answerable, no person in the instance</th><th>High or Critical share of what is left</th></tr></thead><tbody>';
+  h+='<div class="card" style="padding:0;overflow-x:auto"><div style="padding:14px 18px 6px"><h3>By role</h3><div class="sub">Highlighted cells changed from the Human-only baseline. The share counts only the activities the role still has a hand in (doing, approving or handling exceptions), with how many after it. Work a role answers for while another role does it has its own column. Click a role for its activities.</div></div><table class="t"><thead><tr><th>Role</th><th>Accountable</th><th>In every instance</th><th>Approves every instance</th><th>Handles flagged exceptions</th><th title="Accountable, while another role does, approves or handles the exceptions. Not counted in the share of what is left.">Answers for another role&rsquo;s work</th><th class="hide-s">Answerable, no person in the instance</th><th>High or Critical share of what is left</th></tr></thead><tbody>';
   let tier='';
   DATA.roles.forEach(r=>{const n=r.name;if(!names.includes(n))return;
-    if(r.tier!==tier){tier=r.tier;h+='<tr class="tier"><td colspan="7">'+tier+'</td></tr>';}
+    if(r.tier!==tier){tier=r.tier;h+='<tr class="tier"><td colspan="8">'+tier+'</td></tr>';}
     const x=R[n],b=B[n],c=(v,bv)=>'<td class="'+(v!==bv?'chg':'')+'">'+(v?v:'<span class="z">0</span>')+'</td>';
     const sh=pct(x.leftHC,x.left), bs=pct(b.leftHC,b.left);
-    h+='<tr class="r" onclick="opened[\''+n+'\']=!opened[\''+n+'\'];render()"><td><span class="tg">'+(opened[n]?'−':'+')+'</span>'+rn(n)+'</td><td>'+x.acc+'</td>'+c(x.work,b.work)+c(x.approve,b.approve)+c(x.exc+x.escIn,b.exc+b.escIn)+'<td class="hide-s '+(x.answer!==b.answer?'chg':'')+'">'+(x.answer||'<span class="z">0</span>')+'</td><td class="'+(sh!==bs?'chg':'')+'">'+sh+(x.left?' <span class="small" style="white-space:nowrap">'+x.leftHC+' of '+x.left+'</span>':'')+(sh!==bs?'<div class="small" style="white-space:nowrap">Human-only '+bs+'</div>':'')+'</td></tr>';
-    if(opened[n]) h+='<tr class="det"><td colspan="7"><table class="al">'+x.acts.sort((p,q)=>p.code.localeCompare(q.code,undefined,{numeric:true})).map(a=>'<tr><td class="code">'+a.code+'</td><td>'+esc(a.name)+'</td><td>'+a.s+'</td><td>'+(a.k==='answer'?(a.s==='Automation'?'Accountable; no person in the instance':'Accountable; another role does the work'):LBL[a.k]+(a.acc?' (and Accountable)':''))+'</td><td class="'+(HC[a.cons]?'hc':'')+'"><span class="acons'+(opened['c'+n+a.code]?' sel':'')+'" onclick="opened[\'c'+n+a.code+'\']=!opened[\'c'+n+a.code+'\'];render()" title="Consequence of Error">'+a.cons+'</span></td></tr>'+
+    h+='<tr class="r" onclick="opened[\''+n+'\']=!opened[\''+n+'\'];render()"><td><span class="tg">'+(opened[n]?'−':'+')+'</span>'+rn(n)+'</td><td>'+x.acc+'</td>'+c(x.work,b.work)+c(x.approve,b.approve)+c(x.exc+x.escIn,b.exc+b.escIn)+'<td class="'+(x.over!==b.over?'chg':'')+'">'+(x.over?x.over+(x.overHC?'<div class="small" style="white-space:nowrap">'+x.overHC+' High or Critical</div>':''):'<span class="z">0</span>')+'</td><td class="hide-s '+(x.answer!==b.answer?'chg':'')+'">'+(x.answer||'<span class="z">0</span>')+'</td><td class="'+(sh!==bs?'chg':'')+'">'+(x.left?sh:x.over?'<span class="small">Accountable only</span>':sh)+(x.left?' <span class="small" style="white-space:nowrap">'+x.leftHC+' of '+x.left+'</span>':'')+(sh!==bs?'<div class="small" style="white-space:nowrap">Human-only '+bs+'</div>':'')+'</td></tr>';
+    if(opened[n]) h+='<tr class="det"><td colspan="8"><table class="al">'+x.acts.sort((p,q)=>p.code.localeCompare(q.code,undefined,{numeric:true})).map(a=>'<tr><td class="code">'+a.code+'</td><td>'+esc(a.name)+'</td><td>'+a.s+'</td><td>'+(a.k==='answer'?(a.s==='Automation'?'Accountable; no person in the instance':'Accountable; another role does the work'):LBL[a.k]+(a.acc?' (and Accountable)':''))+'</td><td class="'+(HC[a.cons]?'hc':'')+'"><span class="acons'+(opened['c'+n+a.code]?' sel':'')+'" onclick="opened[\'c'+n+a.code+'\']=!opened[\'c'+n+a.code+'\'];render()" title="Consequence of Error">'+a.cons+'</span></td></tr>'+
       (opened['c'+n+a.code]?'<tr><td colspan="5">'+coeBox(ACT[a.code],{s:a.s,close:'<button class="ix" onclick="opened[\'c'+n+a.code+'\']=false;render()">\u00d7</button>'})+'</td></tr>':'')).join('')+'</table></td></tr>';
   });
   return h+'</tbody></table></div>';
