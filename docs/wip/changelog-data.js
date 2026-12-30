@@ -645,5 +645,28 @@ const CHANGE_LOG = [
     "source": "Tim, Dec 5, 2026: go ahead with the BUSINESS_RULES master-data table and live view proposed on the sketch (GR-050).",
     "reason": "The gate assessments carried hand copies of three rules, kept in sync by a comment. With the wording in one table beside the other master data, a rule is changed once, the change is logged and checked by CI like any other master data, and every page that shows it follows.",
     "verified": "All 18 rules carry the sketch's wording except the four updated above; BR-16 to BR-18 in the gate assessments render the same text as before; every rule's worked example computes without an error when the catalog page's code is run against the sandbox file; BR-14 counts 85 control points, 2 approved and 83 proposed, none missing a required field, matching Findings; the CI check passes with this entry and fails on a rule edit without one."
+  },
+  {
+    "id": "CL-026",
+    "date": "2026-12-30",
+    "requestedBy": "Tim",
+    "kind": "wr-ceiling",
+    "changeType": "decision",
+    "target": {
+      "domain": "7.0",
+      "activity": "7.1.1.5"
+    },
+    "summary": "7.1.1.5 Determine HR costs: Progression Ceiling lowered from Agent-delegation to Oversight, so the CHRO approves every HR budget. Consequence of Error stays Moderate, with its reason rewritten.",
+    "from": "Ceiling Agent-delegation, ceiling factors Technical readiness gap and Governance / sign-off. The Moderate rating rested on “a draft CHRO reviews before it's acted on”. The decision point record carried a trigger condition for flagged instances.",
+    "to": "Ceiling Oversight, ceiling factors Accountability and Governance / sign-off. Consequence of Error Moderate (operational / financial), because the budget is reconciled to Finance's figures, money is committed through later approvals, and it can be corrected in-year or at the next cycle. The record's trigger condition is removed and its override wording matches the other person-decided records.",
+    "files": [
+      "docs/sandbox/pcf7.html",
+      "docs/sandbox/reference-wr.json",
+      "docs/wip/who_decides_sketch.html",
+      "docs/wip/requirements-data.js"
+    ],
+    "source": "Tim, Dec 30, 2026, on the review of 7.1.1.5 raised by the who-decides sketch (GR-029, GR-030). For GiGi to confirm with her vote on that sketch.",
+    "reason": "The rating and the ceiling contradicted each other: Moderate relied on the CHRO's review, which an Agent-delegation ceiling removes, and under BR-07 a flagged budget line would have gone to Director of HR Ops. The record's own trigger already required a person to decide the total budget before it is submitted, which is every instance. Workforce planning (7.1.2.1) and the staffing plan (7.2.1.1), which feed the budget, are held by an accountability duty; the budget had none. Oversight rather than Augmentation because the cost model is calculation AI can propose and the CHRO approves, the reading Tim confirmed for this activity's stage on Sept 14, 2026.",
+    "verified": "Run through the model before and after: only 7.1.1.5's ceiling moves (Augmentation 30, Oversight 12, Agent-delegation 43, Automation 33). % H at the ceiling: 7.1.1.5 28 to 48, CHRO 54 to 57, 7.1.1 52 to 54, all of 7.0 33 to 34. Still 85 control points, none missing a required field. Under the as-built People measures no role's work left or High or Critical share changes; under proposed BR-21 CHRO goes from 7 to 8 activities left. ABC Test Org's Current State for it (Augmentation) is within the new ceiling. reference-wr.json regenerated (version a743160608bd); an assessment of this activity stamped with the earlier version shows 'reference changed'."
   }
 ];
