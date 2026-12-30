@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate"><head><meta charset="UTF-8"><meta name="google" content="notranslate"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[DRAFT] Who Decides at a Control Point — Sketch</title>
+<style>
+:root{--navy:#1B4F8A;--navy-d:#0D2D4F;--dark:#0D1B2A;--gray:#444;--lgray:#6B7A90;--faint:#A9B4C4;--bg:#F4F6FB;--border:#DDE3EE;--amber:#8A5A00;--amberbg:#FEF3C7;--red:#991B1B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--dark);padding-bottom:60px}
+.sk{background:#FEF3C7;border-bottom:2px solid #B8873F;color:#7A5A1E;font-size:12.5px;text-align:center;padding:9px 16px}
+.sk a{color:#7A5A1E;font-weight:600}
+.wrap{max-width:1300px;margin:0 auto;padding:18px 16px;display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.side{flex:0 1 340px;min-width:270px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+.side h1{font-family:Georgia,serif;font-size:21px;color:var(--navy-d);line-height:1.3;margin-bottom:8px}
+.side p,.side li{font-size:12.5px;color:var(--gray);line-height:1.6}
+.side p{margin-bottom:10px}.side ul{margin:0 0 10px 18px}.side li{margin-bottom:4px}
+.side h5{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--lgray);margin:16px 0 6px}
+.side select{width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid #C6D8EE;border-radius:6px;background:#fff;margin-bottom:6px}
+.stack{display:flex;flex-direction:column;gap:6px}
+.btn{font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:6px;border:1px solid #C6D8EE;background:#fff;color:var(--navy-d);cursor:pointer;text-align:left;line-height:1.4}
+.btn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn .bs{font-weight:400;font-size:11.5px;opacity:.85}
+.main{flex:1;min-width:340px}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.card h3{font-size:14.5px;color:var(--navy-d);margin-bottom:3px;font-weight:600}
+.sub{font-size:12px;color:var(--lgray);line-height:1.5;margin-bottom:10px}
+.lede{font-size:13.5px;line-height:1.65;color:var(--dark)}
+table.g{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.g th{text-align:left;font-size:11px;color:#fff;background:var(--navy);font-weight:600;padding:8px 10px}
+.g td{padding:10px;border:1px solid var(--border);vertical-align:top;line-height:1.55}
+.g td.role{font-weight:600;color:var(--navy-d)}
+.g td.role .h{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--navy);margin-top:4px}
+.g td.role .hs{display:block;font-weight:400;font-size:11.5px;color:var(--lgray)}
+.g ul{margin:0 0 0 16px}.g li{margin-bottom:3px}
+.g .ex{font-size:12px;color:var(--gray);margin-top:6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.rh{font-size:13px;font-weight:600;color:var(--navy-d);margin-bottom:6px}
+.dk{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lgray);font-weight:600;margin:12px 0 4px}
+.it{font-size:12.5px;line-height:1.45;padding:5px 0;border-bottom:1px solid #EEF1F6}
+.it .c{font-family:Consolas,monospace;font-size:11.5px;color:var(--lgray);margin-right:5px}
+.it .p{display:block;font-size:12px;color:var(--gray)}
+.cons{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;color:#fff;margin-left:5px;vertical-align:1px}
+.bar{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:4px 0 2px}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--lgray);margin-top:6px}
+.leg span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.rec{border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--dark);margin-bottom:8px}
+.rec b{color:var(--navy-d)}
+.err{background:#FBEAEA;color:var(--red);border-radius:8px;padding:14px 16px;font-size:13px}
+.none{font-size:12px;color:var(--lgray)}
+table.r{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.r th{font-size:11px;font-weight:600;color:#fff;background:var(--navy);padding:7px 8px;text-align:right;vertical-align:bottom;line-height:1.35}
+.r th.l,.r td.l{text-align:left}.r th.gp{text-align:center;border-left:1px solid #5B82B0;border-bottom:1px solid #5B82B0}.r th.s,.r td.s{border-left:1px solid var(--border)}
+.r td{padding:7px 8px;border-bottom:1px solid #EEF1F6;text-align:right;vertical-align:top;line-height:1.45}
+.r tr.t td{background:#EEF3FA;font-size:11px;font-weight:600;color:var(--navy-d);text-align:left;padding:5px 8px}
+.r tr.k{cursor:pointer}.r tr.k:hover td{background:#F7FAFE}.r tr.on td:not(.chg){background:#EAF1FA}.r tr.k:hover td.chg{background:#FFFBEB}
+.r td.chg{background:#FFFBEB}.r .z{color:#B6C0CE}.r .n{font-weight:600;color:var(--navy-d)}
+.r .code{font-family:Consolas,monospace;font-size:11.5px;color:var(--lgray)}.r .d{display:block;font-size:12px;color:var(--gray)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}@media(max-width:900px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{border:1px solid var(--border);border-radius:8px;padding:10px 12px}.tile b{display:block;font-family:Georgia,serif;font-size:21px;color:var(--navy-d)}.tile span{font-size:12px;color:var(--gray);line-height:1.45;display:block}
+.rule{border-left:4px solid var(--navy);background:#F7FAFE;border-radius:0 8px 8px 0;padding:10px 14px;font-size:12.5px;line-height:1.6}.rule ul{margin:6px 0 0 18px}.rule li{margin-bottom:4px}
+.why{margin:0 0 0 18px;font-size:12.5px;line-height:1.6}.why li{margin-bottom:6px}.scr{overflow-x:auto}
+</style>
+</head><body>
+<div class="sk"><strong>Sketch</strong> · Who decides at a control point (GR-029, GR-030): does the Accountable role&rsquo;s decision count as work left for a person · read live from the sandbox · <a href="../sandbox/pcf7.html?view=people">Sandbox</a> · <a href="index.html">Back to WIP hub</a></div>
+<div class="wrap">
+<div class="side">
+  <h1>Deciding is work</h1>
+  <p>The People view says the CHRO does none of the work on its Accountable activities. Yet the decisions on them read like the CHRO&rsquo;s own: choose the HR structure, approve the HR measures.</p>
+  <p>The measures count only the role doing the work. When that is another role, the Accountable role&rsquo;s decision is not counted anywhere. This shows what changes if it is; today&rsquo;s figures stay beside the new ones.</p>
+  <h5>Who the control point&rsquo;s decision counts for</h5>
+  <div class="stack" id="mode"></div>
+  <h5>Where the work is</h5>
+  <div class="stack" id="where"></div>
+  <h5>Role shown in detail</h5>
+  <select id="role" onchange="setRole(this.value)"></select>
+  <h5>How to read it</h5>
+  <ul>
+    <li><b>Left for a person</b> is the number of activities a role still has a hand in. An activity counts once for a role, however many things it does there.</li>
+    <li><b>Control point:</b> where a person holds the activity&rsquo;s Decide element, or Verify when it has no Decide.</li>
+    <li><b>Counts of activities, not hours.</b> Agreeing a strategy once a year and approving every offer each count as one.</li>
+  </ul>
+</div>
+<div class="main"><div id="main"><div class="card sub">Reading the sandbox&rsquo;s master data&hellip;</div></div>
+<div class="card"><h3>The vote</h3><div class="sub">One vote covers the rule and how the measures count. The vote to accept the GR-029 and GR-030 measures follows, with the new figures.</div><div data-decision-for="GR-030"></div></div></div>
+</div>
+<script>
+(function(){
+const SANDBOX='../sandbox/pcf7.html';
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const lstw=x=>x.length<2?x.join(''):x.slice(0,-1).join(', ')+' and '+x[x.length-1];
+function literalAfter(src,marker,open,close){
+  const i=src.indexOf(marker);if(i<0)return null;const s=src.indexOf(open,i);let depth=0;
+  for(let j=s;j<src.length;j++){const c=src[j];
+    if(c==='"'){j++;while(j<src.length&&src[j]!=='"'){if(src[j]==='\\')j++;j++;}continue;}
+    if(c==='/'&&src[j+1]==='/'){while(j<src.length&&src[j]!=='\n')j++;continue;}
+    if(c===open)depth++;else if(c===close){depth--;if(depth===0)return src.slice(s,j+1);}}
+  return null;}
+const lit=(src,name,o,c)=>{const t=literalAfter(src,'const '+name+' =',o,c);if(!t)throw new Error(name+' not found in the sandbox file');return (new Function('return '+t))();};
+
+function build(src){
+const PCF7=lit(src,'PCF7','{','}'),WR=lit(src,'WR_DATA','{','}'),RACI=lit(src,'ACTIVITY_RACI','{','}'),WORKED=lit(src,'WORK_ELEMENTS','{','}'),GDP=lit(src,'GDP_RECORDS','{','}');
+const ST=['Human-only','Judgment','Augmentation','Oversight','Agent-delegation','Automation'],rank=s=>ST.indexOf(s),HC={High:1,Critical:1};
+const HPCT={'Human-only':95,'Judgment':82,'Augmentation':62,'Oversight':48,'Agent-delegation':28,'Automation':10};
+const SC={'Human-only':'#0D2D4F','Augmentation':'#2C4A6E','Oversight':'#56708C','Agent-delegation':'#9DB3C9','Automation':'#D5E0EC'};
+const CC={Low:'#0072B2',Moderate:'#008460',High:'#9A6A00',Critical:'#C15500'};
+const FMAP={legal:1,floor:1,relational:1,accountability:1};
+const CF={human:'harm to people',legal:'legal or regulatory exposure',ops:'operational or financial impact',trust:'trust and reputation',reach:'the number of people affected',reversibility:'how hard errors are to undo'};
+const star=x=>/\*$/.test(x);
+const acts=[];PCF7.groups.forEach(g=>g.l3.forEach(l3=>(l3.l4&&l3.l4.length?l3.l4:[l3]).forEach(x=>{const w=WR[x.code],r=RACI[x.code];if(w&&r)acts.push({code:x.code,name:x.name,cons:w.cons,ceiling:w.ceiling,f:w.ceilingFactors||[],cf:w.consFactors||[],A:r.A,R:(r.R||[]).filter(y=>!star(y))});})));
+// The reference ceiling as the four views derive it: Consequence of Error gates (BR-08), Judgment read as Augmentation.
+const ceil=a=>{let c=a.ceiling;if(c==='Automation'&&(HC[a.cons]||a.f.some(f=>FMAP[f])))c='Agent-delegation';if(a.cons==='Critical'&&rank(c)>rank('Oversight'))c='Oversight';return c==='Judgment'?'Augmentation':c;};
+const workers=a=>a.R.length?a.R:[a.A];
+const ctl=a=>{const e=WORKED[a.code];return e&&e.obj&&e.obj[e.control]?e.obj[e.control]:null;};
+
+const byCode=Object.fromEntries(acts.map(a=>[a.code,a]));
+const ORDER=['CHRO','SVP Talent Management','VP People & Culture','Director of TA','Director of L&D','HRBP Manager','Compensation & Benefits Manager','Director of HR Ops','HR Generalist','Recruiter','L&D Specialist','Compensation Analyst','HRIS Analyst','Onboarding Coordinator'];
+const TIER={'CHRO':'Executive','Director of TA':'Managerial','HR Generalist':'Operational'};
+const nat=(x,y)=>x.localeCompare(y,undefined,{numeric:true});
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'\u2014';
+const KL={work:'Does the work, every instance',approve:'Approves every instance',share:'Works with AI, every instance',exc:'Handles flagged exceptions',escIn:'Takes High or Critical exceptions',dec:'Decides every instance',decF:'Decides flagged instances',over:'Answers for it; another role does the work',none:'Answers for it; no person in the instance'};
+const HANDS=['work','approve','share','exc','escIn','dec','decF'];
+
+// What one role has on one activity. mode: now (as built), rec (recommended), wide (flagged Low and Moderate decisions too).
+function duty(a,n,where,mode){
+  const s=where==='base'?'Human-only':ceil(a),k=rank(s),isA=a.A===n,isW=workers(a).includes(n),every=k<=3;
+  if(!isA&&!isW)return null;
+  if(k===5)return isA?'none':null;
+  if(isW){ if(k<=2)return 'work'; if(k===3)return mode==='now'||isA?'approve':'share'; return 'exc'; }
+  if(k===4&&HC[a.cons])return 'escIn';
+  if(mode!=='now'&&every)return 'dec';
+  if(mode==='wide'&&k===4)return 'decF';
+  return 'over';}
+function tally(where,mode){const R={};ORDER.forEach(n=>R[n]={acc:0,left:0,hc:0,dec:0,over:0,none:0,items:[]});
+  acts.forEach(a=>ORDER.forEach(n=>{const d=duty(a,n,where,mode);if(a.A===n)R[n].acc++;if(!d)return;const x=R[n];x.items.push({a,d});
+    if(HANDS.includes(d)){x.left++;if(HC[a.cons])x.hc++;if(d==='dec'||d==='decF')x.dec++;}else x[d]++;}));return R;}
+const harder=mode=>{const b=tally('base',mode),c=tally('ceil',mode);return ORDER.filter(n=>b[n].left&&c[n].left&&c[n].hc/c[n].left-b[n].hc/b[n].left>0.005);};
+const withLeft=mode=>{const c=tally('ceil',mode);return ORDER.filter(n=>c[n].left).length;};
+let MODE='rec',WHERE='ceil',ROLE='CHRO';
+const MODES=[['rec','The Accountable role, on every instance','Recommended'],['wide','The Accountable role, on flagged instances too','Pressure test: would change BR-07']];
+const consChip=c=>'<span class="cons" style="background:'+CC[c]+'">'+c+'</span>';
+
+function render(){
+  document.getElementById('mode').innerHTML=MODES.map(m=>'<button class="btn'+(MODE===m[0]?' on':'')+'" onclick="setMode(\''+m[0]+'\')">'+m[1]+'<br><span class="bs">'+m[2]+'</span></button>').join('');
+  document.getElementById('where').innerHTML=[['ceil','At each activity&rsquo;s Progression Ceiling'],['base','At the Human-only baseline']].map(([k,l])=>'<button class="btn'+(WHERE===k?' on':'')+'" onclick="setWhere(\''+k+'\')">'+l+'</button>').join('');
+  document.getElementById('role').innerHTML=ORDER.map(n=>'<option'+(n===ROLE?' selected':'')+'>'+esc(n)+'</option>').join('');
+  const cmp=MODE==='now'?'rec':MODE,N=tally(WHERE,'now'),M=tally(WHERE,cmp),Nb=tally('base','now'),Mb=tally('base',cmp),at=WHERE==='ceil'?'at the ceiling':'at the Human-only baseline';
+  const decs=ORDER.reduce((s,n)=>s+M[n].dec,0),C=M[ROLE],C0=N[ROLE],lab=cmp==='rec'?'Recommended':'Flagged too';
+  const sel=tally(WHERE,MODE)[ROLE];
+  let h='<div class="card"><h3>What changes '+at+'</h3><p class="lede">'+(cmp==='rec'?
+     'On <b>'+decs+'</b> activities another role does the work and a person decides every instance. Counting that decision for the Accountable role takes the CHRO from <b>'+N.CHRO.left+'</b> to <b>'+M.CHRO.left+'</b> activities left and SVP Talent Management from <b>'+N['SVP Talent Management'].left+'</b> to <b>'+M['SVP Talent Management'].left+'</b>. Nothing is taken away from the role doing the work.'
+     :'Counting flagged Low and Moderate decisions as well adds them to the Accountable role, <b>'+decs+'</b> in all, and takes the CHRO to <b>'+M.CHRO.left+'</b>. It would send routine exceptions up to executives, which BR-07 was adopted to avoid, so I do not recommend it.')+'</p>'+
+   '<div class="tiles"><div class="tile"><b>'+decs+'</b><span>decisions counted for the Accountable role that are not counted today</span></div>'+
+   '<div class="tile"><b>'+ORDER.filter(n=>M[n].left!==N[n].left).length+' of '+ORDER.length+'</b><span>roles whose work left changes</span></div>'+
+   '<div class="tile"><b>'+harder(cmp).length+' of '+withLeft(cmp)+'</b><span>roles with a harder remainder at the ceiling (today '+harder('now').length+' of '+withLeft('now')+')</span></div>'+
+   '<div class="tile"><b>'+ORDER.reduce((s,n)=>s+M[n].none,0)+'</b><span>activities answered for with no person in the instance '+at+' (GR-030), unchanged</span></div></div></div>';
+  const td=(v,c)=>'<td class="'+(c||'')+'">'+(v||'<span class="z">0</span>')+'</td>';
+  const sh=(x,b)=>pct(x.hc,x.left);
+  h+='<div class="card"><h3>Every role, before and after</h3><div class="sub">Shaded cells change. High or Critical share is the part of the work left that is High or Critical'+(WHERE==='ceil'?', from the Human-only baseline to the ceiling':'')+'. Click a role to see its activities.</div><div class="scr"><table class="r"><thead><tr><th class="l" rowspan="2">Role</th><th rowspan="2">Accountable</th><th class="gp" colspan="3">Left for a person</th><th class="gp" colspan="2">High or Critical share</th><th class="gp" colspan="2">Only answers for</th></tr><tr><th class="s">Today</th><th>'+lab+'</th><th>Decisions added</th><th class="s">Today</th><th>'+lab+'</th><th class="s">Today</th><th>'+lab+'</th></tr></thead><tbody>';
+  ORDER.forEach(n=>{if(TIER[n])h+='<tr class="t"><td colspan="9">'+TIER[n]+'</td></tr>';
+    const x=N[n],y=M[n],s0=WHERE==='ceil'?sh(Nb[n])+' \u2192 '+sh(x):sh(x),s1=WHERE==='ceil'?sh(Mb[n])+' \u2192 '+sh(y):sh(y);
+    h+='<tr class="k'+(n===ROLE?' on':'')+'" onclick="setRole(\''+n.replace(/&/g,'&amp;')+'\')"><td class="l n">'+esc(n)+'</td>'+td(x.acc)+td(x.left,'s')+td(y.left,x.left!==y.left?'chg':'')+td(y.dec,y.dec?'chg':'')+'<td class="s" style="white-space:nowrap">'+s0+'</td><td class="'+(s0!==s1?'chg':'')+'" style="white-space:nowrap">'+s1+'</td>'+td(x.over,'s')+td(y.over,x.over!==y.over?'chg':'')+'</tr>';});
+  h+='</tbody></table></div><div class="sub" style="margin:8px 0 0">&ldquo;Only answers for&rdquo; is work another role does where the Accountable role makes no decision of its own. Activities with no person in the instance (GR-030) are separate and do not change.</div></div>';
+  const L=C.items.slice().sort((p,q)=>nat(p.a.code,q.a.code)).filter(x=>x.a.A===ROLE||HANDS.includes(x.d));
+  h+='<div class="card"><h3>'+esc(ROLE)+': its activities '+at+'</h3><div class="sub">'+(C.dec?'<b>'+C.dec+'</b> of its '+C.acc+' Accountable activities gain a decision. ':'No decision is added for this role'+(C.acc?': on its Accountable activities it already does the work, or no person decides every instance':'; it is Accountable for none')+'. ')+'The second line is the control element, from the work elements.</div><div class="scr"><table class="r"><thead><tr><th class="l">Activity and its decision</th><th class="l">Stage</th><th class="l">Counted today as</th><th class="l">'+lab+'</th></tr></thead><tbody>'+
+    L.map(x=>{const d0=duty(x.a,ROLE,WHERE,'now');return '<tr><td class="l"><span class="code">'+x.a.code+'</span> '+esc(x.a.name)+consChip(x.a.cons)+(ctl(x.a)?'<span class="d">'+esc(ctl(x.a))+'</span>':'')+'</td><td class="l">'+(WHERE==='base'?'Human-only':ceil(x.a))+'</td><td class="l">'+KL[d0]+'</td><td class="l'+(d0!==x.d?' chg':'')+'">'+KL[x.d]+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+  h+='<div class="card"><h3>The recommended rule</h3><div class="sub">Added to the Business Rules Catalog on approval.</div><div class="rule"><b>BR-21 &middot; Who decides at a control point</b><ul>'+
+    '<li>Where a person holds the control element on every instance (up to Oversight), the <b>Accountable role</b> makes the decision or verification. It counts as work left for that role.</li>'+
+    '<li>Where another role is Responsible, that role keeps the rest of the work and still counts. At Oversight it counts where a person still shares an element other than the control element.</li>'+
+    '<li>At Agent-delegation, BR-07 stands: High or Critical exceptions go to the Accountable role; Low or Moderate go to the role doing the work.</li>'+
+    '<li>At Automation no person decides. The Accountable role stays answerable (GR-030).</li></ul></div>'+
+    '<h3 style="margin-top:16px">Why</h3><ul class="why"><li><b>The decision point records already work this way.</b> The Accountable role owns every record, and no record escalates to its own owner: every escalation starts from the Accountable role and goes to someone else.</li>'+
+    '<li><b>No one is counted out.</b> At the ceiling, '+acts.filter(a=>ceil(a)==='Oversight'&&!workers(a).includes(a.A)).length+' activities stop at Oversight with another role doing the work. In every one, that role still shares the drafting with AI.</li>'+
+    '<li><b>It settles a leftover setting.</b> The People view asks who approves every instance at Oversight. The rule answers it, so that setting would be retired.</li></ul>'+
+    '<h3 style="margin-top:16px">What it does not settle</h3><p class="lede" style="font-size:12.5px">On <b>'+acts.filter(a=>ceil(a)==='Agent-delegation'&&!HC[a.cons]&&!workers(a).includes(a.A)).length+'</b> Low or Moderate activities at Agent-delegation, the role doing the work decides the flagged instances, under BR-07. The one that looks odd is <b>7.1.1.5 Determine HR costs</b>: Director of HR Ops would decide a flagged HR budget line, not the CHRO. I would look at that activity&rsquo;s Consequence of Error rating ('+byCode['7.1.1.5'].cons+' today), not change the rule for it.</p></div>';
+  document.getElementById('main').innerHTML=h;
+}
+window.setMode=m=>{MODE=m;render();};window.setWhere=w=>{WHERE=w;render();};window.setRole=n=>{ROLE=n;render();};
+window.__WD={tally,harder,withLeft,acts};
+render();
+}
+fetch(SANDBOX,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(build)
+ .catch(e=>{document.getElementById('main').innerHTML='<div class="err">Could not read the master data from Sandbox 7.0 ('+esc(e.message)+'). Open the <a href="../sandbox/pcf7.html">sandbox</a> instead.</div>';});
+})();
+</script>
+<script src="requirements-data.js"></script>
+<script src="decision-widget.js"></script>
+<script>document.querySelectorAll('[data-decision-for]').forEach(function (el) { DecisionWidget.mount(el, el.getAttribute('data-decision-for')); });</script>
+</body></html>
