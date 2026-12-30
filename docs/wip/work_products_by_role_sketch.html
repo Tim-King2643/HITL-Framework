@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate"><head><meta charset="UTF-8"><meta name="google" content="notranslate"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[DRAFT] Work Products by Role — Sketch</title>
+<style>
+:root{--navy:#1B4F8A;--navy-d:#0D2D4F;--dark:#0D1B2A;--gray:#444;--lgray:#6B7A90;--faint:#A9B4C4;--bg:#F4F6FB;--border:#DDE3EE;--amber:#8A5A00;--amberbg:#FEF3C7;--red:#991B1B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--dark);padding-bottom:60px}
+.sk{background:#FEF3C7;border-bottom:2px solid #B8873F;color:#7A5A1E;font-size:12.5px;text-align:center;padding:9px 16px}
+.sk a{color:#7A5A1E;font-weight:600}
+.wrap{max-width:1300px;margin:0 auto;padding:18px 16px;display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.side{flex:0 1 340px;min-width:270px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+.side h1{font-family:Georgia,serif;font-size:21px;color:var(--navy-d);line-height:1.3;margin-bottom:8px}
+.side p,.side li{font-size:12.5px;color:var(--gray);line-height:1.6}
+.side p{margin-bottom:10px}.side ul{margin:0 0 10px 18px}.side li{margin-bottom:4px}
+.side h5{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--lgray);margin:16px 0 6px}
+.side select{width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid #C6D8EE;border-radius:6px;background:#fff;margin-bottom:6px}
+.stack{display:flex;flex-direction:column;gap:6px}
+.btn{font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:6px;border:1px solid #C6D8EE;background:#fff;color:var(--navy-d);cursor:pointer;text-align:left;line-height:1.4}
+.btn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn .bs{font-weight:400;font-size:11.5px;opacity:.85}
+.main{flex:1;min-width:340px}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.card h3{font-size:14.5px;color:var(--navy-d);margin-bottom:3px;font-weight:600}
+.sub{font-size:12px;color:var(--lgray);line-height:1.5;margin-bottom:10px}
+.lede{font-size:13.5px;line-height:1.65;color:var(--dark)}
+table.g{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.g th{text-align:left;font-size:11px;color:#fff;background:var(--navy);font-weight:600;padding:8px 10px}
+.g td{padding:10px;border:1px solid var(--border);vertical-align:top;line-height:1.55}
+.g td.role{font-weight:600;color:var(--navy-d)}
+.g td.role .h{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--navy);margin-top:4px}
+.g td.role .hs{display:block;font-weight:400;font-size:11.5px;color:var(--lgray)}
+.g ul{margin:0 0 0 16px}.g li{margin-bottom:3px}
+.g .ex{font-size:12px;color:var(--gray);margin-top:6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.rh{font-size:13px;font-weight:600;color:var(--navy-d);margin-bottom:6px}
+.dk{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lgray);font-weight:600;margin:12px 0 4px}
+.it{font-size:12.5px;line-height:1.45;padding:5px 0;border-bottom:1px solid #EEF1F6}
+.it .c{font-family:Consolas,monospace;font-size:11.5px;color:var(--lgray);margin-right:5px}
+.it .p{display:block;font-size:12px;color:var(--gray)}
+.cons{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;color:#fff;margin-left:5px;vertical-align:1px}
+.bar{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:4px 0 2px}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--lgray);margin-top:6px}
+.leg span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.rec{border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--dark);margin-bottom:8px}
+.rec b{color:var(--navy-d)}
+.err{background:#FBEAEA;color:var(--red);border-radius:8px;padding:14px 16px;font-size:13px}
+.none{font-size:12px;color:var(--lgray)}
+table.r{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.r th{font-size:11px;font-weight:600;color:#fff;background:var(--navy);padding:7px 8px;text-align:right;vertical-align:bottom;line-height:1.35}
+.r th.l,.r td.l{text-align:left}.r th.gp{text-align:center;border-left:1px solid #5B82B0;border-bottom:1px solid #5B82B0}.r th.s,.r td.s{border-left:1px solid var(--border)}
+.r td{padding:7px 8px;border-bottom:1px solid #EEF1F6;text-align:right;vertical-align:top;line-height:1.45}
+.r tr.t td{background:#EEF3FA;font-size:11px;font-weight:600;color:var(--navy-d);text-align:left;padding:5px 8px}
+.r tr.k{cursor:pointer}.r tr.k:hover td{background:#F7FAFE}.r tr.on td:not(.chg){background:#EAF1FA}.r tr.k:hover td.chg{background:#FFFBEB}
+.r td.chg{background:#FFFBEB}.r .z{color:#B6C0CE}.r .n{font-weight:600;color:var(--navy-d)}
+.r .code{font-family:Consolas,monospace;font-size:11.5px;color:var(--lgray)}.r .d{display:block;font-size:12px;color:var(--gray)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}@media(max-width:900px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{border:1px solid var(--border);border-radius:8px;padding:10px 12px}.tile b{display:block;font-family:Georgia,serif;font-size:21px;color:var(--navy-d)}.tile span{font-size:12px;color:var(--gray);line-height:1.45;display:block}
+.rule{border-left:4px solid var(--navy);background:#F7FAFE;border-radius:0 8px 8px 0;padding:10px 14px;font-size:12.5px;line-height:1.6}.rule ul{margin:6px 0 0 18px}.rule li{margin-bottom:4px}
+.why{margin:0 0 0 18px;font-size:12.5px;line-height:1.6}.why li{margin-bottom:6px}.scr{overflow-x:auto}
+.r td.b{width:24%}.bar{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px;min-width:120px}.bar i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--gray);margin:8px 0 10px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.flag{display:inline-block;font-size:11px;font-weight:600;color:#7A4B00;background:#FDF1DC;border:1px solid #EBCB94;border-radius:10px;padding:1px 9px;white-space:nowrap}
+.un{display:block;font-size:11.5px;color:#8A5A00;white-space:nowrap}.hcx{display:block;font-size:11.5px;color:var(--gray);white-space:nowrap}
+.r tr.k td{vertical-align:middle}.tg{display:inline-block;width:14px;color:var(--lgray)}
+.r tr.dt td{background:#FAFBFD;padding:12px 14px 14px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:1000px){.cols{grid-template-columns:1fr}}
+.cols h4{font-size:12.5px;color:var(--navy-d);margin:0 0 6px;text-align:left}.cols ul{list-style:none;margin:0;padding:0;text-align:left}.cols li{font-size:12.5px;line-height:1.45;padding:5px 0;border-bottom:1px solid #EEF1F6}.cols li>span{display:block;font-size:12px;color:var(--gray)}.cols .cons{color:#fff;font-size:10.5px;vertical-align:1px}.r td.n{white-space:nowrap}.r th{white-space:nowrap}
+</style>
+</head><body>
+<div class="sk"><strong>Sketch</strong> · Work products by role (GR-046): what each role makes, who relies on it, and what it has to check · read live from the sandbox · <a href="../sandbox/pcf7.html?view=people">Sandbox</a> · <a href="work_product_role_container_spec.html">Current spec</a> · <a href="index.html">Back to WIP hub</a></div>
+<div class="wrap">
+<div class="side">
+  <h1>One line per role</h1>
+  <p>The October panel sat under every role in the People view and competed with the working relationship. This is one table instead, opened only when you ask for it, with the detail one click away.</p>
+  <h5>Where it would go</h5>
+  <p>People, Show Activities, as one more choice: <b>Work products by role</b>. Nothing is added to the other People screens.</p>
+  <h5>Where the work is</h5>
+  <div class="stack" id="where"></div>
+  <h5>Review the role when</h5>
+  <div class="stack" id="cut"></div>
+  <h5>How to read it</h5>
+  <ul>
+    <li><b>Makes:</b> work products the role creates or updates in the work it does. The bar is dark where a person still sees every instance in at least one of the activities where the role makes it.</li>
+    <li><b>Relied on by:</b> other roles Accountable for an activity that reads or updates something it makes.</li>
+    <li><b>Has to check:</b> times AI-touched work reaches an activity it is Accountable for, where a person decides every instance. The Data view calls these checked inputs. <b>High or Critical</b> is how many of them are at an activity with that rating.</li>
+    <li><b>Unchecked:</b> AI-touched work reaching its High or Critical activities where a person sees only flagged instances.</li>
+    <li><b>Counts, not hours.</b></li>
+  </ul>
+</div>
+<div class="main" id="main"><div class="card sub">Reading the sandbox&rsquo;s master data&hellip;</div></div>
+</div>
+<script>
+(function(){
+const SANDBOX='../sandbox/pcf7.html';
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const lstw=x=>x.length<2?x.join(''):x.slice(0,-1).join(', ')+' and '+x[x.length-1];
+function literalAfter(src,marker,open,close){
+  const i=src.indexOf(marker);if(i<0)return null;const s=src.indexOf(open,i);let depth=0;
+  for(let j=s;j<src.length;j++){const c=src[j];
+    if(c==='"'){j++;while(j<src.length&&src[j]!=='"'){if(src[j]==='\\')j++;j++;}continue;}
+    if(c==='/'&&src[j+1]==='/'){while(j<src.length&&src[j]!=='\n')j++;continue;}
+    if(c===open)depth++;else if(c===close){depth--;if(depth===0)return src.slice(s,j+1);}}
+  return null;}
+const lit=(src,name,o,c)=>{const t=literalAfter(src,'const '+name+' =',o,c);if(!t)throw new Error(name+' not found in the sandbox file');return (new Function('return '+t))();};
+
+function build(src){
+const PCF7=lit(src,'PCF7','{','}'),WR=lit(src,'WR_DATA','{','}'),RACI=lit(src,'ACTIVITY_RACI','{','}'),WORKED=lit(src,'WORK_ELEMENTS','{','}'),GDP=lit(src,'GDP_RECORDS','{','}');
+const ST=['Human-only','Judgment','Augmentation','Oversight','Agent-delegation','Automation'],rank=s=>ST.indexOf(s),HC={High:1,Critical:1};
+const HPCT={'Human-only':95,'Judgment':82,'Augmentation':62,'Oversight':48,'Agent-delegation':28,'Automation':10};
+const SC={'Human-only':'#0D2D4F','Augmentation':'#2C4A6E','Oversight':'#56708C','Agent-delegation':'#9DB3C9','Automation':'#D5E0EC'};
+const CC={Low:'#0072B2',Moderate:'#008460',High:'#9A6A00',Critical:'#C15500'};
+const FMAP={legal:1,floor:1,relational:1,accountability:1};
+const CF={human:'harm to people',legal:'legal or regulatory exposure',ops:'operational or financial impact',trust:'trust and reputation',reach:'the number of people affected',reversibility:'how hard errors are to undo'};
+const star=x=>/\*$/.test(x);
+const acts=[];PCF7.groups.forEach(g=>g.l3.forEach(l3=>(l3.l4&&l3.l4.length?l3.l4:[l3]).forEach(x=>{const w=WR[x.code],r=RACI[x.code];if(w&&r)acts.push({code:x.code,name:x.name,cons:w.cons,ceiling:w.ceiling,f:w.ceilingFactors||[],cf:w.consFactors||[],A:r.A,R:(r.R||[]).filter(y=>!star(y))});})));
+// The reference ceiling as the four views derive it: Consequence of Error gates (BR-08), Judgment read as Augmentation.
+const ceil=a=>{let c=a.ceiling;if(c==='Automation'&&(HC[a.cons]||a.f.some(f=>FMAP[f])))c='Agent-delegation';if(a.cons==='Critical'&&rank(c)>rank('Oversight'))c='Oversight';return c==='Judgment'?'Augmentation':c;};
+const workers=a=>a.R.length?a.R:[a.A];
+const ctl=a=>{const e=WORKED[a.code];return e&&e.obj&&e.obj[e.control]?e.obj[e.control]:null;};
+
+
+const CRUD=lit(src,'ACTIVITY_CRUD','{','}'),WPS=lit(src,'WORK_PRODUCTS','[',']'),WPN=Object.fromEntries(WPS.map(w=>[w.id,w]));
+const byCode=Object.fromEntries(acts.map(a=>[a.code,a]));
+const nat=(x,y)=>x.localeCompare(y,undefined,{numeric:true});
+const ORDER=['CHRO','SVP Talent Management','VP People & Culture','Director of TA','Director of L&D','HRBP Manager','Compensation & Benefits Manager','Director of HR Ops','HR Generalist','Recruiter','L&D Specialist','Compensation Analyst','HRIS Analyst','Onboarding Coordinator'];
+const TIER={'CHRO':'Executive','Director of TA':'Managerial','HR Generalist':'Operational'};
+const makes=c=>[...new Set((CRUD[c].create||[]).concat(CRUD[c].update||[]))],uses=c=>[...new Set((CRUD[c].read||[]).concat(CRUD[c].update||[]))];
+let WHERE='Automation',CUT=0.5;const OPEN={};
+const at=a=>{const c=ceil(a);return rank(WHERE)<rank(c)?WHERE:c;},rk=c=>rank(at(byCode[c]));
+
+// The Data view's rule (GR-046): AI-touched when the most automated OTHER producer is at Augmentation or further.
+function inputs(){const pts=[],ho=[];WPS.forEach(w=>{const pr=acts.filter(a=>makes(a.code).includes(w.id)).map(a=>a.code);
+  acts.forEach(a=>{if(!uses(a.code).includes(w.id))return;const o=pr.filter(p=>p!==a.code);if(!o.length)return;let t=o[0];o.forEach(p=>{if(rk(p)>rk(t))t=p;});if(rk(t)<2)return;
+    const r=rk(a.code);if(r>=1&&r<=3)pts.push({w:w.id,c:a.code,p:t});else if(r>=4&&HC[a.cons])ho.push({w:w.id,c:a.code,p:t});});});return {pts,ho};}
+function role(n,I){const mk={};acts.filter(a=>workers(a).includes(n)).forEach(a=>makes(a.code).forEach(w=>(mk[w]=mk[w]||[]).push(a.code)));
+  const items=Object.entries(mk).map(([w,cs])=>{const m=Math.min(...cs.map(rk)),rel=[...new Set(acts.filter(a=>a.A!==n&&uses(a.code).includes(w)).map(a=>a.A))];return {w,cs,k:m<=3?0:m===4?1:2,rel};});
+  const pts=I.pts.filter(q=>byCode[q.c].A===n),ho=I.ho.filter(q=>byCode[q.c].A===n);
+  return {n,does:acts.filter(a=>workers(a).includes(n)).length,acc:acts.filter(a=>a.A===n).length,items,seg:[0,1,2].map(k=>items.filter(i=>i.k===k).length),rel:[...new Set(items.flatMap(i=>i.rel))],pts,ho,hc:pts.filter(q=>HC[byCode[q.c].cons]).length};}
+const flag=(r,cut)=>{const c=cut==null?CUT:cut,s=r.items.length?(r.seg[1]+r.seg[2])/r.items.length:0;return r.items.length>=3&&(c===0.5?s>0.5:s>=c-1e-9);};
+const KC=['#1F4E86','#7FA6D3','#D5E2F1'],KL=['A person sees every instance','A person sees flagged instances only','No person in the instance'];
+const consChip=c=>'<span class="cons" style="background:'+CC[c]+'">'+c+'</span>';
+const list=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+
+function detail(r){
+  const mk=r.items.slice().sort((a,b)=>a.k-b.k||b.rel.length-a.rel.length||WPN[a.w].name.localeCompare(WPN[b.w].name));
+  const g={};r.pts.forEach(q=>(g[q.w]=g[q.w]||[]).push(q));
+  const ck=Object.entries(g).sort((a,b)=>b[1].length-a[1].length||WPN[a[0]].name.localeCompare(WPN[b[0]].name));
+  let h='<div class="cols"><div><h4>Makes ('+mk.length+')</h4>'+(mk.length?'<ul>'+mk.map(i=>'<li><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:'+KC[i.k]+'"></i>'+esc(WPN[i.w].name)+'<span>In '+i.cs.sort(nat).join(', ')+(i.rel.length?' &middot; relied on by '+esc(i.rel.join(', ')):' &middot; no other role relies on it')+'</span></li>').join('')+'</ul>':'<div class="sub">Makes no work products: other roles do the work it is Accountable for.</div>')+'</div>';
+  h+='<div><h4>Has to check ('+r.pts.length+')</h4>'+(ck.length?'<ul>'+ck.map(([w,Q])=>'<li>'+esc(WPN[w].name)+Q.sort((a,b)=>nat(a.c,b.c)).map(q=>'<span>At '+q.c+' '+esc(byCode[q.c].name)+consChip(byCode[q.c].cons)+'</span>').join('')+'</li>').join('')+'</ul>':'<div class="sub">'+(r.acc?'No AI-touched work reaches an activity where it decides every instance.':'Accountable for no activity, so the checking falls to other roles.')+'</div>');
+  if(r.ho.length){const u={};r.ho.forEach(q=>(u[q.c]=u[q.c]||[]).push(WPN[q.w].name));h+='<h4 style="margin-top:12px;color:#8A5A00">Unchecked ('+r.ho.length+')</h4><ul>'+Object.keys(u).sort(nat).map(c=>'<li>'+c+' '+esc(byCode[c].name)+consChip(byCode[c].cons)+'<span>'+esc(u[c].join(', '))+'</span></li>').join('')+'</ul>';}
+  return h+'</div></div>';}
+
+function render(){
+  document.getElementById('where').innerHTML=[['Augmentation','Up to Augmentation','AI helps; a person still does the work'],['Oversight','Up to Oversight','AI does the work; a person approves each one'],['Automation','At each activity&rsquo;s Progression Ceiling','As far as it can go']].map(([k,l,s])=>'<button class="btn'+(WHERE===k?' on':'')+'" onclick="setWhere(\''+k+'\')">'+l+'<br><span class="bs">'+s+'</span></button>').join('');
+  document.getElementById('cut').innerHTML=[[0.5,'More than half','Recommended'],[2/3,'Two thirds or more',''],[0.75,'Three quarters or more','']].map(([k,l,s])=>'<button class="btn'+(CUT===k?' on':'')+'" onclick="setCut('+k+')">'+l+(s?'<br><span class="bs">'+s+'</span>':' <span class="bs">of what it makes</span>')+'</button>').join('');
+  const I=inputs(),R=ORDER.map(n=>role(n,I)),F=R.filter(r=>flag(r)),mx=Math.max(...R.map(r=>r.items.length)),top=R.slice().sort((a,b)=>b.pts.length-a.pts.length)[0],hc=R.reduce((s,r)=>s+r.hc,0);
+  const w=WHERE==='Automation'?'at the ceiling':'with work up to '+WHERE;
+  let h='<div class="card"><h3>What moves, and to whom, '+w+'</h3><p class="lede">'+(F.length?'<b>'+esc(list(F.map(r=>r.n)))+'</b> would no longer see every instance of '+(CUT===0.5?'more than half':CUT===0.75?'three quarters or more':'two thirds or more')+' of what they make, so the role itself needs another look. ':'Every role still sees every instance of most of what it makes. ')+'The checking lands higher up: <b>'+esc(top.n)+'</b> has the most to check, '+top.pts.length+' of '+I.pts.length+', '+top.hc+' of them at High or Critical activities.</p>'+
+   '<p class="lede" style="margin-top:6px"><b>The checking is heaviest partway up.</b> While a person still sees every instance, AI-touched work has to be checked '+C0('Oversight')+' times. At the ceiling it is '+C0('Automation')+', because much of the work no longer stops at a person.</p>'+
+   '<div class="tiles"><div class="tile"><b>'+WPS.length+'</b><span>work products in the catalog</span></div><div class="tile"><b>'+I.pts.length+'</b><span>times a person has to check AI-touched work, '+hc+' at High or Critical</span></div><div class="tile"><b>'+I.ho.length+'</b><span>unchecked inputs into High or Critical work</span></div><div class="tile"><b>'+F.length+' of '+ORDER.length+'</b><span>roles to review</span></div></div></div>';
+  h+='<div class="card"><h3>Work products by role</h3><div class="sub">Click a role for its work products and checks.</div><div class="lg">'+KL.map((l,k)=>'<span><i style="background:'+KC[k]+'"></i>'+l+'</span>').join('')+'</div><div class="scr"><table class="r"><thead><tr><th class="l">Role</th><th class="l" colspan="2">Makes</th><th>Relied on by</th><th class="s">Has to check</th><th>High or Critical</th><th>Unchecked</th><th class="l"></th></tr></thead><tbody>';
+  R.forEach(r=>{if(TIER[r.n])h+='<tr class="t"><td colspan="8">'+TIER[r.n]+'</td></tr>';
+    h+='<tr class="k'+(OPEN[r.n]?' on':'')+'" onclick="tog(\''+esc(r.n)+'\')"><td class="l n"><span class="tg">'+(OPEN[r.n]?'\u2212':'+')+'</span>'+esc(r.n)+'</td><td style="width:34px">'+(r.items.length||'<span class="z">0</span>')+'</td><td class="b l">'+(r.items.length?'<div class="bar" style="width:'+Math.max(6,Math.round(100*r.items.length/mx))+'%;min-width:0">'+r.seg.map((v,k)=>v?'<i title="'+KL[k]+': '+v+'" style="flex:'+v+';background:'+KC[k]+'"></i>':'').join('')+'</div>':'<span class="hcx">Other roles do its work</span>')+'</td><td>'+(r.rel.length?pl(r.rel.length,'role'):'<span class="z">0</span>')+'</td><td class="s">'+(r.pts.length||'<span class="z">0</span>')+'</td><td>'+(r.hc||'<span class="z">0</span>')+'</td><td'+(r.ho.length?' style="color:#8A5A00;font-weight:600">'+r.ho.length:'><span class="z">0</span>')+'</td><td class="l" style="width:120px">'+(flag(r)?'<span class="flag">Review the role</span>':'')+'</td></tr>';
+    if(OPEN[r.n])h+='<tr class="dt"><td colspan="8" class="l">'+detail(r)+'</td></tr>';});
+  h+='</tbody></table></div></div>';
+  const ls=ORDER.find(n=>n==='L&D Specialist'),lr=R[ORDER.indexOf(ls)];
+  h+='<div class="card"><h3>What I recommend</h3><div class="sub">These settle the questions the current spec leaves open.</div><ul class="why">'+
+   '<li><b>Making follows the role doing the work; checking follows the Accountable role.</b> October&rsquo;s panel gave both to the Accountable role, so '+esc(ls)+' showed nothing although it does the work on '+lr.does+' activities. This also fits BR-21, still being voted on, where the Accountable role decides every instance.</li>'+
+   '<li><b>Keep checked and unchecked inputs apart,</b> as the Data view already does.</li>'+
+   '<li><b>Do not weight the checks.</b> Show how many are at High or Critical activities beside the count. A weight would need a number nobody can evidence yet.</li>'+
+   '<li><b>Review a role when a person no longer sees every instance of more than half of what it makes,</b> for roles that make three or more work products. At the ceiling, more than half and two thirds pick the same '+R0('Automation',0.5)+' roles, so the result does not hang on the exact number.</li>'+
+   '<li><b>The flag asks a question; it does not answer it.</b> It says the work in the role has changed. What that means for the person in it is GiGi&rsquo;s side.</li></ul></div>';
+  document.getElementById('main').innerHTML=h;
+}
+function C0(w){const k=WHERE;WHERE=w;const n=inputs().pts.length;WHERE=k;return n;}
+function R0(w,c){const k=WHERE;WHERE=w;const I=inputs(),n=ORDER.map(x=>role(x,I)).filter(r=>flag(r,c)).length;WHERE=k;return n;}
+window.setWhere=x=>{WHERE=x;render();};window.setCut=x=>{CUT=x;render();};window.tog=n=>{n=n.replace(/&amp;/g,'&');OPEN[n]=!OPEN[n];render();};
+window.__WP={inputs,role,flag,R0,ORDER,I0:inputs};
+render();
+}
+fetch(SANDBOX,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(build)
+ .catch(e=>{document.getElementById('main').innerHTML='<div class="err">Could not read the master data from Sandbox 7.0 ('+esc(e.message)+'). Open the <a href="../sandbox/pcf7.html">sandbox</a> instead.</div>';});
+})();
+</script>
+</body></html>
