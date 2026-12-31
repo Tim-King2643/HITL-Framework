@@ -68,7 +68,7 @@ table.r{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeri
 .cols h4{font-size:12.5px;color:var(--navy-d);margin:0 0 6px;text-align:left}.cols ul{list-style:none;margin:0;padding:0;text-align:left}.cols li{font-size:12.5px;line-height:1.45;padding:5px 0;border-bottom:1px solid #EEF1F6}.cols li>span{display:block;font-size:12px;color:var(--gray)}.cols .cons{color:#fff;font-size:10.5px;vertical-align:1px}.r td.n{white-space:nowrap}.r th{white-space:nowrap}
 </style>
 </head><body>
-<div class="sk"><strong>Sketch</strong> · Work products by role (GR-046): what each role makes, who relies on it, and what it has to check · read live from the sandbox · <a href="../sandbox/pcf7.html?view=people">Sandbox</a> · <a href="work_product_role_container_spec.html">Current spec</a> · <a href="index.html">Back to WIP hub</a></div>
+<div class="sk"><strong>Sketch</strong> · Work products by role (GR-046): what each role makes, who relies on it, and what it has to check · read live from the sandbox · <a href="../sandbox/pcf7.html?view=people">Sandbox</a> · <a href="work_product_role_container_spec.html">Design spec</a> · <a href="index.html">Back to WIP hub</a></div>
 <div class="wrap">
 <div class="side">
   <h1>One line per role</h1>
@@ -88,7 +88,8 @@ table.r{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeri
     <li><b>Counts, not hours.</b></li>
   </ul>
 </div>
-<div class="main" id="main"><div class="card sub">Reading the sandbox&rsquo;s master data&hellip;</div></div>
+<div class="main"><div id="main"><div class="card sub">Reading the sandbox&rsquo;s master data&hellip;</div></div>
+<div class="card"><h3>The vote</h3><div class="sub">One vote covers the design and the rules above. It is the same vote as on the design spec and in the register.</div><div data-decision-for="GR-046"></div></div></div>
 </div>
 <script>
 (function(){
@@ -166,7 +167,7 @@ function render(){
     if(OPEN[r.n])h+='<tr class="dt"><td colspan="8" class="l">'+detail(r)+'</td></tr>';});
   h+='</tbody></table></div></div>';
   const ls=ORDER.find(n=>n==='L&D Specialist'),lr=R[ORDER.indexOf(ls)];
-  h+='<div class="card"><h3>What I recommend</h3><div class="sub">These settle the questions the current spec leaves open.</div><ul class="why">'+
+  h+='<div class="card"><h3>What I recommend</h3><div class="sub">These are the rules in the design spec. The review rule becomes BR-22.</div><ul class="why">'+
    '<li><b>Making follows the role doing the work; checking follows the Accountable role.</b> October&rsquo;s panel gave both to the Accountable role, so '+esc(ls)+' showed nothing although it does the work on '+lr.does+' activities. This also fits BR-21, still being voted on, where the Accountable role decides every instance.</li>'+
    '<li><b>Keep checked and unchecked inputs apart,</b> as the Data view already does.</li>'+
    '<li><b>Do not weight the checks.</b> Show how many are at High or Critical activities beside the count. A weight would need a number nobody can evidence yet.</li>'+
@@ -184,4 +185,7 @@ fetch(SANDBOX,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.st
  .catch(e=>{document.getElementById('main').innerHTML='<div class="err">Could not read the master data from Sandbox 7.0 ('+esc(e.message)+'). Open the <a href="../sandbox/pcf7.html">sandbox</a> instead.</div>';});
 })();
 </script>
+<script src="requirements-data.js"></script>
+<script src="decision-widget.js"></script>
+<script>document.querySelectorAll('[data-decision-for]').forEach(function (el) { DecisionWidget.mount(el, el.getAttribute('data-decision-for')); });</script>
 </body></html>

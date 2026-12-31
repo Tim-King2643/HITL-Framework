@@ -124,9 +124,9 @@ details.fold[open] { padding-bottom: 6px; }
 </div>
 
 <div class="masthead">
-  <div class="eyebrow">DESIGN SPEC &nbsp;&middot;&nbsp; GR-046 &nbsp;&middot;&nbsp; TIM KING &amp; CLAUDE &nbsp;&middot;&nbsp; SEPTEMBER 2026</div>
+  <div class="eyebrow">DESIGN SPEC &nbsp;&middot;&nbsp; GR-046 &nbsp;&middot;&nbsp; TIM KING &amp; CLAUDE &nbsp;&middot;&nbsp; REVISED DECEMBER 31, 2026</div>
   <h1>Work Product in the Role Container</h1>
-  <div class="subtitle">What a role produces, who relies on it, and what it must verify as AI takes a larger part</div>
+  <div class="subtitle">What a role makes, who relies on it, and what it has to check as AI takes a larger part</div>
   <nav>
     <a href="../index.html">Documentation</a>
     <a href="../sandbox/pcf7.html">Dashboard</a>
@@ -134,92 +134,79 @@ details.fold[open] { padding-bottom: 6px; }
   </nav>
 </div>
 
-<div data-wip-docladder-mount data-item="work-product-spec"></div>
-<div data-wip-vote-mount data-item="work-product-spec" data-stage="Concept"></div>
-<div data-wip-download-mount data-item="work-product-spec"></div>
 
 <div class="wrap">
 <div class="brief">
   <div class="b-label">What this is</div>
-  <p>A role is the container; what changes inside it is the work product. This design shows, for each role, the work products it produces, who relies on them, and what it must verify when AI has had a hand in producing them &mdash; the &ldquo;verification tax&rdquo; GiGi named.</p>
-  <div class="b-label">Decided</div>
-  <ul>
-    <li><b>Sept 25:</b> a work product takes its production mode from the activity that produces it; with several producers, the one furthest along the ramp is shown and named. Derived each time it is shown, never stored.</li>
-    <li><b>Sept 26:</b> create, read, update and delete are recorded per activity, reasoned from the activity itself, not inherited from the process; a process&rsquo;s CRUD is then derived from its activities.</li>
-    <li><b>Sept 26:</b> the work-product catalog is master data, and the HRBP Manager&rsquo;s 23 activities have their own CRUD (CL-007).</li>
-    <li><b>Oct 2:</b> every other activity has its own CRUD too (CL-014): all 118 activities, 49 work products.</li>
-  </ul>
+  <p>A role is the container; what changes inside it is the work product. This design adds one table to the People view, with one line per role: what it makes, who relies on it, and what it has to check when AI has had a hand in making it &mdash; the &ldquo;verification tax&rdquo; GiGi named. It also marks the roles whose work has changed enough that the role itself needs another look.</p>
+  <div class="b-label">See it</div>
+  <p class="small">The <a href="work_products_by_role_sketch.html">sketch</a> shows all 14 roles, computed live from the sandbox.</p>
   <div class="b-label">Awaiting your decision</div>
   <div data-decision-for="GR-046"></div>
-  <div class="b-label">If approved</div>
-  <p class="small">Building starts: activity-level CRUD for the remaining roles, then the work-product panel under each role in the People View, with its verification load.</p>
-  <div class="reqline">Designs <a href="requirements_register.html#GR-046">GR-046</a>. Related: <a href="requirements_register.html#GR-029">GR-029</a> (verification load is its first measure), <a href="requirements_register.html#GR-050">GR-050</a> (the work-product catalog).</div>
+  <div class="reqline">Designs <a href="requirements_register.html#GR-046">GR-046</a>. Related: <a href="requirements_register.html#GR-029">GR-029</a> (what is left for a person), <a href="requirements_register.html#GR-030">GR-030</a> (who decides at a control point), <a href="requirements_register.html#GR-050">GR-050</a> (the work-product catalog).</div>
 </div>
 
   <h2>1. The problem</h2>
-  <p>The framework shows which activities move along the ramp, but not where their output goes or who has to check it. AI-produced work does not remove effort; it moves it to whoever must confirm the output before acting on it. The Performance Review shows it: produced in 7.3.2, it feeds promotion (7.6.1), pay (7.5.1), labor relations (7.4.1) and retention (7.5.3), and the HRBP Manager is Accountable at the source and again at two of those decisions &mdash; so pays the tax twice.</p>
+  <p>The framework shows which activities move along the ramp, but not, for each role, where its output goes or what it has to check. AI-produced work does not remove effort; it moves it to whoever must confirm the output before acting on it. The Data view shows this by work product. No view shows it by role.</p>
+  <p>The first design, a panel under every role in the People view (built Oct 2, 2026), was taken out on Oct 6 because it was too busy and competed with the working relationship.</p>
 
   <h2>2. The design</h2>
+  <p><strong>Where it goes.</strong> People, Show Activities, as one more choice: <em>Work products by role</em>. Nothing is added to the other People screens. It follows the view&rsquo;s process group and Where the work is settings, and shows an organization&rsquo;s own titles.</p>
   <table>
-    <tr><th style="width:28%">Term</th><th>Meaning</th></tr>
-    <tr><td class="k">Work product</td><td>A named output of an activity that other activities use: a record, review, plan or report. Held in the <a href="work_product_catalog.html">work-product catalog</a>.</td></tr>
-    <tr><td class="k">Production mode</td><td>How it is produced: the producing activity&rsquo;s working relationship. Creates and updates produce; reads and deletes do not.</td></tr>
-    <tr><td class="k">Consumer</td><td>An activity that reads it, with its Accountable role, working relationship and Consequence of Error.</td></tr>
-    <tr><td class="k">Verification point</td><td>Where an AI-touched work product meets a human decision that relies on it.</td></tr>
-    <tr><td class="k">Verification load</td><td>How many AI-touched work products a role relies on at verification points. A count of exposure, not hours.</td></tr>
-    <tr><td class="k">Pays twice</td><td>A role Accountable both where a work product is produced and where it is used.</td></tr>
-    <tr><td class="k">Redefinition threshold</td><td>The share of a role&rsquo;s work products at Agent-delegation or Automation past which the role itself needs redefining.</td></tr>
+    <tr><th style="width:28%">On each role&rsquo;s line</th><th>Meaning</th></tr>
+    <tr><td class="k">Makes</td><td>Work products the role creates or updates in the activities where it does the work, with a bar split by whether a person sees every instance, flagged instances only, or none. A work product counts as seen every time if that holds in at least one of the activities where the role makes it.</td></tr>
+    <tr><td class="k">Relied on by</td><td>How many other roles are Accountable for an activity that reads or updates something it makes.</td></tr>
+    <tr><td class="k">Has to check</td><td>Its <em>checked inputs</em>: times AI-touched work reaches an activity it is Accountable for at Judgment, Augmentation or Oversight, where a person decides every instance. This is GiGi&rsquo;s verification load.</td></tr>
+    <tr><td class="k">High or Critical</td><td>How many of those checks are at an activity rated High or Critical.</td></tr>
+    <tr><td class="k">Unchecked</td><td>Its <em>unchecked inputs</em>: times AI-touched work reaches its High or Critical activities at Agent-delegation or Automation, where no person sees every instance.</td></tr>
+    <tr><td class="k">Review the role</td><td>Shown when the rule below is met.</td></tr>
   </table>
-  <p><strong>Rules.</strong> Production mode is derived from the producing activity each time it is shown, so one classification change, logged once, updates every work product it produces. An unclassified producer or an undecided ceiling shows as a gap, never as human-only. A read or update is a <em>verification point</em> when another producer is at Augmentation or further, and the reader is at Judgment or Oversight or carries a High or Critical Consequence of Error (proposed).</p>
-  <p><strong>Reference and organization.</strong> In the Reference Model every Current State is Human-only, so production mode and verification load are read at the Progression Ceiling: where checks would fall at full progression. With an organization selected they are read from its assessed Current State: where checks fall today (the rule in the <a href="reference_model_assessment_layer_spec.html">reference model</a> spec).</p>
-  <p><strong>What a role shows</strong>, in an expandable panel under it in the People View: <em>Produces</em>, <em>Relied on by</em>, <em>Must verify</em>, and its verification load with the pays-twice marker. Every derived count carries the MODELED chip.</p>
+  <p><strong>One click opens the detail:</strong> each work product with the activities that make it and the roles that rely on it, and each check with its activity and Consequence of Error.</p>
 
-  <h2>3. What is built</h2>
+  <h2>3. The rules</h2>
   <ul class="plain">
-    <li>The <a href="work_product_catalog.html">work-product catalog</a>: 49 entries, generic systems of record, master data in the sandbox.</li>
-    <li>Activity-level CRUD for all 118 activities, with every process&rsquo;s CRUD derived from its activities; the Data View shows each activity&rsquo;s own CRUD (<a href="activity_crud_hrbp_manager.html">HRBP Manager</a>, <a href="activity_crud_remaining_roles.html">remaining roles</a>).</li>
-    <li><strong>Oct 2, taken out Oct 6:</strong> the role panel and verification-load indicator (B1, B5) in the People View. Tim found it too busy: it took attention away from the working relationship, so it was disconnected from the view while its display is rethought (section 4). The calculation stays in the sandbox, unused. As built, it showed each role&rsquo;s verification load and pays-twice count under its name; opened, it showed <em>Produces</em>, <em>Relied on by</em> and <em>Must verify</em>, naming the producing activity and where each check falls.</li>
-    <li><strong>Not yet:</strong> work-product chips on activity cards, the trace view, and the role-level redefinition flag.</li>
+    <li><strong>Making follows the role doing the work; checking follows the Accountable role.</strong> The first design gave both to the Accountable role, so L&amp;D Specialist, which does the work on 10 activities and is Accountable for none, showed nothing. The Data view already counts checks for the Accountable role, so this does not wait on the GR-030 decision, and it agrees with it.</li>
+    <li><strong>Checked and unchecked inputs stay apart,</strong> as in the Data view. A work product is AI-touched when the most automated other activity that makes it is at Augmentation or further.</li>
+    <li><strong>Checks are not weighted.</strong> The High or Critical count sits beside the total instead. A weight would need a number nobody can evidence yet.</li>
+    <li><strong>Nothing is stored.</strong> Every figure is derived from the master data each time it is shown.</li>
+  </ul>
+  <div class="quote" style="font-style:normal;font-family:inherit"><strong>Proposed BR-22 &middot; When to review a role.</strong> Review a role when a person no longer sees every instance of more than half of the work products it makes, for roles that make three or more. With an organization selected, a role is marked only once every activity where it makes a work product has been assessed. The mark says the work in the role has changed. What that means for the person in the role is a human-transition question.</div>
+  <p><strong>Why more than half.</strong> At the Progression Ceilings it marks 5 of the 14 roles: Recruiter, L&amp;D Specialist, Compensation Analyst, HRIS Analyst and Onboarding Coordinator. A cut at two thirds marks the same five, so the result does not hang on the exact number. The minimum of three keeps a manager who makes one or two work products from being marked on a single change.</p>
+  <p><strong>Reference and organization.</strong> In the Reference Model the figures show where checks would fall at the stage selected. With an organization selected they read its Current State; an Unassessed activity is read at its ceiling and labeled Modeled, as in the Data view.</p>
+
+  <h2>4. What it shows today</h2>
+  <p class="small">Reference Model, Dec 31, 2026. The sketch always has the current figures.</p>
+  <ul class="plain">
+    <li>Checking is heaviest partway up: 219 checks while a person still sees every instance, 85 at the ceilings, with 22 unchecked inputs.</li>
+    <li>HRBP Manager has the most to check at the ceilings: 24 of the 85, 17 of them at High or Critical activities.</li>
+    <li>CHRO makes no work products itself and has 11 checks.</li>
   </ul>
 
-  <h2>4. Open questions</h2>
-  <div class="open-item"><div class="oi-name">Where and how the work product is shown &mdash; Tim (Oct 6)</div><p>The first panel, under each role in the People View, was too busy and competed with the working relationship. How and where it is shown is being rethought.</p></div>
-  <div class="open-item"><div class="oi-name">Verification points and unchecked hand-offs &mdash; Tim and GiGi (Oct 6)</div><p>Proposed split of the verification-point rule. A <em>verification point</em> is where a person verifies the work product: the relying activity is at Judgment, Augmentation or Oversight, where a person decides, does or approves every instance (revised Oct 7 for the corrected ramp order; the earlier version counted Augmentation only at High or Critical). An <em>unchecked hand-off</em> is where the relying activity is itself at Agent-delegation or Automation with a High or Critical Consequence of Error, so AI-touched input reaches a high-stakes step with no person between. At the ceiling: 71 verification points across 8 roles and 22 hand-offs (recounted Oct 7 after the ramp-order correction, CL-015, and the revised rule). The hand-offs fall on exactly the nine activities the ceiling consistency review already flags (<a href="ceiling_override_spec.html">ceiling override spec</a>): two proposed down to Oversight, and seven kept at Automation that must name a control, now listed with the AI-touched inputs each control must cover. Hand-offs could also become a fifth Exceptions Report type.</p></div>
-  <div class="open-item"><div class="oi-name">Verification-point rule &mdash; Tim and GiGi</div><p>Adopt the proposed rule above, or revise it.</p></div>
-  <div class="open-item"><div class="oi-name">Consequence weighting &mdash; Tim and GiGi</div><p>Whether a review feeding a promotion counts more than one feeding a newsletter.</p></div>
-  <div class="open-item"><div class="oi-name">Redefinition threshold &mdash; Tim and GiGi</div><p>The rule is defined; the number is not.</p></div>
-  <div class="open-item"><div class="oi-name">Effort, not just exposure</div><p>Turning verification load into hours needs observed data the framework does not have.</p></div>
+  <h2>5. Done when</h2>
+  <ul class="plain">
+    <li>Every role has its line, with the detail one click away, for the Reference Model and for an organization.</li>
+    <li>Checked and unchecked inputs match the Data view at every stage and process group.</li>
+    <li>BR-22 is in the Business Rules Catalog, and Review the role follows it.</li>
+    <li>The other People screens are unchanged.</li>
+  </ul>
+
+  <h2>6. Left out on purpose</h2>
+  <ul class="plain">
+    <li><strong>Pays twice</strong> (Accountable where a work product is made and again where it is used). It was part of what made the panel busy, and it stays in <a href="the_shock_wave_effect.html">The Shock Wave Effect</a>.</li>
+    <li><strong>Work-product chips on activity cards, and a trace view.</strong> The Data view&rsquo;s by-work-product table already answers those questions.</li>
+    <li><strong>Hours.</strong> These are counts. Turning them into effort needs observed data the framework does not have.</li>
+  </ul>
 
   <details class="fold">
-    <summary>Reference: build list</summary>
+    <summary>Reference: already built</summary>
     <table>
       <tr><th style="width:30%">Item</th><th>Status</th></tr>
-      <tr><td class="k">Work-product catalog</td><td>Built; definitions to confirm (GR-050)</td></tr>
-      <tr><td class="k">Activity-level CRUD</td><td>Done for all 118 activities (CL-007, CL-014)</td></tr>
-      <tr><td class="k">Consumer links</td><td>For every read: the reader&rsquo;s Accountable role, working relationship and Consequence of Error</td></tr>
-      <tr><td class="k">Master-data governance</td><td>Catalog and CRUD edited in the sandbox first, logged in the changelog, covered by the CI check</td></tr>
-      <tr><td class="k">Role panel and verification-load indicator</td><td>Built Oct 2; taken out of the People View Oct 6 to rethink the display</td></tr>
-      <tr><td class="k">Work-product chip, activity-card list, trace view</td><td>Next; buildable now that activity-level CRUD is complete</td></tr>
-      <tr><td class="k">Role-level redefinition flag</td><td>Needs the threshold value</td></tr>
+      <tr><td class="k">Work-product catalog</td><td>49 entries, master data in the sandbox (<a href="work_product_catalog.html">catalog</a>, GR-050)</td></tr>
+      <tr><td class="k">Activity-level CRUD</td><td>All 118 activities, with each process&rsquo;s CRUD derived from them (CL-007, CL-014): <a href="activity_crud_hrbp_manager.html">HRBP Manager</a>, <a href="activity_crud_remaining_roles.html">remaining roles</a></td></tr>
+      <tr><td class="k">Checked and unchecked inputs</td><td>Live in the Data view and Findings. Called verification points and unchecked hand-offs before Nov 1, 2026.</td></tr>
+      <tr><td class="k">First People view panel</td><td>Built Oct 2, taken out Oct 6; its unused code is removed when this is built</td></tr>
     </table>
-  </details>
-  <details class="fold">
-    <summary>Reference: verification load at the Progression Ceiling (Oct 2)</summary>
-    <p class="small"><strong>Computed before the Oct 6 ramp-order correction (CL-015) and ceiling changes (CL-016); to be recomputed.</strong> Computed by the first People View panel (taken out Oct 6) from the Reference Model: every activity at its Progression Ceiling, with the proposed verification-point rule. Where checks would fall at full progression, not today. The Sept 25&ndash;26 pilot figures, computed against the retired modeled Current State values, are superseded.</p>
-    <table>
-      <tr><th style="width:30%">Accountable role</th><th style="width:16%">Verification load</th><th>Pays twice on</th></tr>
-      <tr><td class="k">HRBP Manager</td><td>10</td><td>Requisition Record, Performance Review, Compensation Record, Benefits Enrollment, Separation Record, Employee Master Record</td></tr>
-      <tr><td class="k">Director of HR Ops</td><td>10</td><td>Workforce Plan, Policy Update Record, Regulatory Alert, HR Strategy, HR Program</td></tr>
-      <tr><td class="k">HRIS Analyst</td><td>7</td><td>Applicant Record, Employee Master Record, HR Metric Definition, Time and Attendance Record, HR Analytics Report</td></tr>
-      <tr><td class="k">Compensation &amp; Benefits Manager</td><td>6</td><td>Compensation Record, Payroll Record, Compensation Plan, Benefits Plan</td></tr>
-      <tr><td class="k">Director of L&amp;D</td><td>5</td><td>Competency Model, Training Record</td></tr>
-      <tr><td class="k">Recruiter</td><td>5</td><td>Requisition Record, Offer Letter, Applicant Record</td></tr>
-      <tr><td class="k">CHRO</td><td>4</td><td>HR Strategy</td></tr>
-      <tr><td class="k">HR Generalist</td><td>3</td><td>HR Program</td></tr>
-      <tr><td class="k">Compensation Analyst</td><td>0</td><td>&mdash;</td></tr>
-      <tr><td class="k">Onboarding Coordinator</td><td>0</td><td>&mdash;</td></tr>
-    </table>
-    <p class="small">Scope: Sandbox 7.0; production waits for the rebuild. The design is domain-neutral. It does not measure effort, and it does not address what the change means for the person in the role &mdash; that is the human-transition side.</p>
+    <p class="small">Scope: Sandbox 7.0. The design is domain-neutral.</p>
   </details>
 
 </div>
@@ -235,7 +222,5 @@ details.fold[open] { padding-bottom: 6px; }
 <script src="requirements-data.js"></script>
 <script src="decision-widget.js"></script>
 <script>document.querySelectorAll('[data-decision-for]').forEach(function (el) { DecisionWidget.mount(el, el.getAttribute('data-decision-for')); });</script>
-<script src="wip-vote-widget.js"></script>
-<script src="wip-download-widget.js"></script>
 </body>
 </html>
