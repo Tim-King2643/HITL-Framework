@@ -665,6 +665,11 @@ async function readOrg(env, id) {
   return raw ? JSON.parse(raw) : null;
 }
 
+// Deleting an organization (Tim, Jan 1, 2027) removes its own entry and everything saved under it, for good.
+// Tim can delete any organization; anyone else only one they created.
+function canDeleteOrg(reviewer, org) { return !!reviewer && (ADMIN_REVIEWERS.has(reviewer) || org.createdBy === reviewer); }
+const ORG_DELETE_BATCH = 400;  // one Worker request may make at most 1,000 KV calls, so a large organization takes several
+
 async function handleOrgApi(request, env, url) {
   const reviewer = reviewerFromRequest(request);
 
@@ -682,6 +687,7 @@ async function handleOrgApi(request, env, url) {
         if (rec && rec.current) assessed++;
       }
       org.assessedCount = assessed;
+      org.canDelete = canDeleteOrg(reviewer, org);
       orgs.push(org);
     }
     orgs.sort((a, b) => a.name.localeCompare(b.name));
@@ -708,7 +714,32 @@ async function handleOrgApi(request, env, url) {
     };
     await env.SANDBOX_NOTES.put('org:' + id, JSON.stringify(org));
     org.assessedCount = 0;
+    org.canDelete = true;
     return json({ ok: true, org });
+  }
+
+  // { org, confirm: <the organization's exact name> }. The organization's own entry goes last, so a delete that is
+  // interrupted leaves it in the list to be deleted again. Answers done: false while records remain; call again with
+  // the after value it returned. KV's key list can lag behind deletes, so each call starts past the last key deleted.
+  if (url.pathname === '/org-api/orgs' && request.method === 'DELETE') {
+    if (!reviewer) return json({ error: 'not signed in as a recognized reviewer' }, { status: 401 });
+    let body;
+    try { body = await request.json(); } catch (e) { return json({ error: 'invalid JSON body' }, { status: 400 }); }
+    const orgId = body && body.org;
+    if (typeof orgId !== 'string' || !ORG_ID_RE.test(orgId)) return json({ error: 'unknown organization' }, { status: 400 });
+    const org = await readOrg(env, orgId);
+    if (!org) return json({ error: 'unknown organization' }, { status: 404 });
+    if (!canDeleteOrg(reviewer, org)) return json({ error: 'only Tim or the person who created an organization can delete it' }, { status: 403 });
+    if (body.confirm !== org.name) return json({ error: 'type the organization\u2019s name exactly to delete it' }, { status: 400 });
+    // The closing colon keeps one organization's records apart from another whose id starts the same way.
+    const found = await Promise.all(['assess:', 'ceil:', 'ready:', 'stepev:'].map(p => listKeys(env, p + orgId + ':')));
+    const after = typeof body.after === 'string' ? body.after : '';
+    const keys = [].concat(...found).sort().filter(k => k > after), batch = keys.slice(0, ORG_DELETE_BATCH);
+    await Promise.all(batch.map(k => env.SANDBOX_NOTES.delete(k)));
+    if (keys.length > batch.length) return json({ ok: true, done: false, after: batch[batch.length - 1], remaining: keys.length - batch.length });
+    await env.SANDBOX_NOTES.delete('rolemap:' + orgId);
+    await env.SANDBOX_NOTES.delete('org:' + orgId);
+    return json({ ok: true, done: true });
   }
 
   if (url.pathname === '/org-api/assessment' && request.method === 'GET') {

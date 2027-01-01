@@ -27,6 +27,7 @@
 //   OrgContext.resetAssessment(orgId, code)
 //   OrgContext.saveOverride(record)        -> { override }  (ceiling override, GR-054)
 //   OrgContext.removeOverride(orgId, code)
+//   OrgContext.deleteOrg(orgId, name)      (permanent; removes the organization and everything saved under it)
 //   OrgContext.reviewOverride(orgId, code, confirmedBy, note)  (after the owner's audit)
 (function () {
   var REFERENCE = {
@@ -84,6 +85,7 @@
       '.orgsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;}' +
       '.orgsel label{font-family:"DM Mono",Consolas,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#6B7A90;}' +
       '.orgsel select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid #C6D8EE;border-radius:6px;background:#fff;color:#0D2D4F;min-width:240px;max-width:100%;}' +
+      '.orgsel .orgsel-del{font:inherit;font-size:12px;background:none;border:0;padding:2px 0;color:#6B7A90;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}.orgsel .orgsel-del:hover{color:#991B1B;}' +
       '.orgsel .orgsel-sub{font-size:11.5px;color:#6B7A90;}' +
       '.org-chip{display:inline-block;font-family:"DM Mono",Consolas,monospace;font-size:9.5px;font-weight:700;letter-spacing:.05em;border-radius:3px;padding:1px 6px;vertical-align:middle;}' +
       '.org-chip-test{background:#FEF3C7;color:#7A5A1E;border:1px solid #F0C67A;}' +
@@ -98,6 +100,7 @@
       '.org-modal .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}' +
       '.org-modal button{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:6px;border:1px solid #C6D8EE;background:#fff;color:#0D2D4F;cursor:pointer;}' +
       '.org-modal button.primary{background:#1B4F8A;border-color:#1B4F8A;color:#fff;}' +
+      '.org-modal button.danger{background:#991B1B;border-color:#991B1B;color:#fff;}.org-modal button:disabled{opacity:.45;cursor:default;}' +
       '.org-modal .err{color:#991B1B;font-size:12px;margin-top:8px;min-height:1em;}';
     document.head.appendChild(st);
   }
@@ -144,6 +147,39 @@
     };
   }
 
+  // Removes everything in as many calls as it takes; the organization's own entry goes last.
+  function deleteOrg(id, name, after) {
+    return api('DELETE', '/org-api/orgs', { org: id, confirm: name, after: after }).then(function (j) { return j.done ? j : deleteOrg(id, name, j.after); });
+  }
+
+  function openDeleteOrg(org, onDone) {
+    var back = document.createElement('div');
+    back.className = 'org-modal-back';
+    back.innerHTML =
+      '<div class="org-modal" role="dialog" aria-modal="true" aria-labelledby="org-del-title">' +
+      '<h3 id="org-del-title">Delete ' + esc(org.name) + '?</h3>' +
+      '<p>This permanently deletes the organization and everything saved under it, for everyone: its assessments' + (org.assessedCount ? ' (' + org.assessedCount + ' activities)' : '') + ', readiness records, step evidence, ceiling overrides and role map, with their history. It cannot be undone. The Reference Model and other organizations are not affected.</p>' +
+      '<label for="org-del-name">Type the organization&rsquo;s name to confirm</label><input type="text" id="org-del-name" maxlength="200" autocomplete="off">' +
+      '<div class="err" id="org-del-err" role="alert"></div>' +
+      '<div class="row"><button type="button" id="org-del-cancel">Cancel</button><button type="button" class="danger" id="org-del-go" disabled>Delete</button></div>' +
+      '</div>';
+    document.body.appendChild(back);
+    var inp = back.querySelector('#org-del-name'), go = back.querySelector('#org-del-go'), no = back.querySelector('#org-del-cancel'), err = back.querySelector('#org-del-err');
+    inp.focus();
+    inp.oninput = function () { go.disabled = inp.value.trim() !== org.name; };
+    no.onclick = function () { back.remove(); };
+    go.onclick = function () {
+      go.disabled = no.disabled = inp.disabled = true; go.textContent = 'Deleting\u2026'; err.textContent = '';
+      deleteOrg(org.id, org.name).then(function () {
+        state.orgs = state.orgs.filter(function (o) { return o.id !== org.id; });
+        back.remove(); onDone();
+      }).catch(function (e) {
+        go.disabled = no.disabled = inp.disabled = false; go.textContent = 'Delete';
+        err.textContent = 'Not finished: ' + e.message + '. Choose Delete to try again.';
+      });
+    };
+  }
+
   function mountSelector(el, opts) {
     opts = opts || {};
     injectCss();
@@ -157,9 +193,18 @@
       if (!list.length) html += '<option value="" selected>No organizations yet</option>';
       if (state.reviewer && !state.apiDown) html += '<option value="__new__">New organization&hellip;</option>';
       html += '</select>';
+      var curOrg = findOrg(cur);
+      if (curOrg && curOrg.canDelete) html += '<button type="button" class="orgsel-del">Delete organization&hellip;</button>';
       if (state.apiDown) html += '<span class="orgsel-sub">Organizations are unavailable right now; showing the Reference Model.</span>';
       html += '</div>';
       el.innerHTML = html;
+      var del = el.querySelector('.orgsel-del');
+      if (del) del.onclick = function () {
+        openDeleteOrg(curOrg, function () {
+          var next = includeRef ? REFERENCE.id : (state.orgs[0] || {}).id || '';
+          setSelected(next || REFERENCE.id); draw(); fire(next);
+        });
+      };
       var sel = el.querySelector('select');
       sel.onchange = function () {
         if (sel.value === '__new__') {
@@ -168,7 +213,7 @@
           });
           return;
         }
-        setSelected(sel.value); fire(sel.value);
+        setSelected(sel.value); draw(); fire(sel.value);
       };
       return cur;
     }
@@ -183,6 +228,7 @@
     mountSelector: mountSelector,
     reviewer: function () { return state.reviewer; },
     refresh: loadOrgs,
+    deleteOrg: deleteOrg,
     getAssessment: function (orgId) { return api('GET', '/org-api/assessment?org=' + encodeURIComponent(orgId)); },
     saveAssessment: function (rec) { return api('POST', '/org-api/assessment', rec); },
     saveReadiness: function (rec) { return api('POST', '/org-api/readiness', rec); },
