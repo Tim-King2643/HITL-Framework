@@ -467,9 +467,9 @@ const LBL={work:'in every instance',approve:'approves every instance',exc:'handl
 // Where the work is, shared by People and Data. Current State (internal value 'Today', kept so saved settings still work)
 // puts each activity at the organization's assessed Current State; the Reference Model shows the same control, read as
 // its Human-only baseline, so both show the same controls (Tim, Nov 23, 2026).
-const curStLbl=()=>isOrg()?'Current State: each activity at '+esc(ORGNAME())+'&rsquo;s assessed stage':'Current State (Human-only baseline)';
+// Two choices everywhere, Current State and Progression Ceiling, as in Work (Tim, Jan 1, 2027; the in-between stages were retired).
 function stageBtns(){
-  return '<h5>Where the work is</h5>'+btns([['Today',curStLbl()]].concat([['Human-only','Every activity at the Human-only baseline']]).concat(ST.slice(1,5).map(s=>[s,'Up to '+s+', or each activity\u2019s ceiling if lower'])).concat([['Automation','Every activity at its Progression Ceiling']]),'stage')+
+  return '<h5>Where the work is</h5>'+btns([['Today',dbWhereOpts()[0][1]],['Automation',dbWhereOpts()[1][1]]],'stage')+
    (!isOrg()&&S.stage==='Today'?'<p class="small" style="margin-top:6px">Not assessed in the Reference Model. Choose an organization to see its Current State.</p>':'');
 }
 // People opens on its dashboard (GR-061), remembered per browser like Work's.
@@ -547,11 +547,11 @@ function peopleMain(){
     return h+'</tbody></table></div>';
   }
   const o=now.org;
-  let h='<div class="card"><h3>Across '+SC.label+'</h3><div class="sub">'+(S.stage==='Today'?(isOrg()?'At '+esc(ORGNAME())+'&rsquo;s Current State: each assessed activity at its assessed stage'+(o.una?'; the '+o.una+' Unassessed are left out until assessed':'')+'.':'At the Reference Model&rsquo;s Current State, the Human-only baseline: a person in every instance of every activity. Choose an organization to see its Current State.'):S.stage==='Human-only'?'At the Human-only baseline: a person in every instance of every activity.':S.stage==='Automation'?'Every activity at its Progression Ceiling.':'Every activity moved up to '+S.stage+', or its ceiling if lower.')+'</div><div class="tiles">'+
+  let h='<div class="card"><h3>Across '+SC.label+'</h3><div class="sub">'+(S.stage==='Today'?(isOrg()?'At '+esc(ORGNAME())+'&rsquo;s Current State: each assessed activity at its assessed stage'+(o.una?'; the '+o.una+' Unassessed are left out until assessed':'')+'.':'At the Reference Model&rsquo;s Current State, the Human-only baseline: a person in every instance of every activity. Choose an organization to see its Current State.'):'Every activity at its Progression Ceiling.')+'</div><div class="tiles">'+
     tile(o.every,'a person in every instance','Human-only '+N)+tile(o.approve,'a person approves every instance','Human-only 0')+tile(o.exc,'a person handles flagged exceptions only'+(o.exc?' ('+o.escHC+' High or Critical)':''),'Human-only 0')+tile(o.none,'no person in the instance; the Accountable role stays answerable','Human-only 0')+'</div><div class="prov">Modeled from the reference. Counts of activities, not hours or volumes.</div></div>';
   const f=[];
-  if(S.stage==='Human-only'||S.stage==='Today'&&!isOrg()) f.push('At the Human-only baseline every activity has a person in every instance. Choose a stage to move the work up the ramp.');
-  else if(o.every===N) f.push('Up to '+S.stage+', a person is still in every instance of every activity. AI helps with the work, but no one stops doing it, so nothing waits for approval, nothing is flagged and accountability doesn’t shift. Those start at Oversight.');
+  if(S.stage==='Today'&&!isOrg()) f.push('At the Human-only baseline every activity has a person in every instance. Choose Progression Ceiling to see how far the work can move.');
+  else if(o.every===N) f.push('At its Current State, a person is still in every instance of every activity. AI helps with the work, but no one stops doing it, so nothing waits for approval, nothing is flagged and accountability doesn’t shift. Those start at Oversight.');
   else{
     const escRoles=names.filter(n=>R[n].escIn).sort((x,y)=>R[y].escIn-R[x].escIn);
     if(o.escHC) f.push('<b>Exception escalation.</b> '+o.escHC+' of the '+o.exc+' activities that run on flagged exceptions are High or Critical. '+((o.escMoved?(o.escMoved===1?'1 of them moves':o.escMoved+' of them move')+' up to another role: '+escRoles.map(n=>n+' ('+R[n].escIn+')').join(', ')+'. ':'')+(o.escHC-o.escMoved?(o.escHC-o.escMoved)+(o.escHC-o.escMoved===1?' stays where it is':' stay where they are')+', because the role doing the work is already the one they would go to.':'')));
@@ -657,9 +657,13 @@ function stageEls(a,s){
 // The selected organization comes from the sandbox page (pcf7.html): its saved assessments (Current State per
 // activity, with the reference it was assessed against) and its approved ceiling overrides. An element-level
 // assessment (GR-058) also carries who leads each work element, with its evidence (ABC_EL).
-let ABCSTAGE={}, ABC_EL={}, ABC_OV={}, ABC_REF={}, ABC_REC={};
+let ORGKEY=null, ABCSTAGE={}, ABC_EL={}, ABC_OV={}, ABC_REF={}, ABC_REC={};
 function loadABC(){
   ABCSTAGE={};ABC_EL={};ABC_OV={};ABC_REF={};ABC_REC={};S.org=isOrg()?'org':'ref';
+  // Choosing an organization opens every view at its Current State, and the Reference Model at the Progression Ceiling (Tim, Jan 1, 2027).
+  // A choice made after that stays until the organization changes; saving an assessment does not reset it.
+  const key=isOrg()?P.ACTIVE_ORG.id||P.ACTIVE_ORG.name:'ref';
+  if(key!==ORGKEY){ORGKEY=key;S.stage=isOrg()?'Today':'Automation';S.dwhere='auto';}
   if(!isOrg())return;
   const R=P.ORG_RECORDS||{},O=P.ORG_OVERRIDES||{};
   Object.keys(R).forEach(k=>{const r=R[k];if(r&&r.current){ABCSTAGE[k]=r.current;ABC_REC[k]=r;if(r.el)ABC_EL[k]=r.el;if(r.refSnapshot)ABC_REF[k]=r.refSnapshot;}});
@@ -1514,11 +1518,11 @@ function dataMain(){
   const A=wpScoped(), touched=A.filter(x=>x.pts.length||x.ho.length), nvp=A.reduce((s,x)=>s+x.pts.length,0), nho=A.reduce((s,x)=>s+x.ho.length,0);
   const roleCnt={};A.forEach(x=>x.pts.forEach(p=>ACT[p.c].Aroles.forEach(r=>roleCnt[r]=(roleCnt[r]||0)+1)));
   const hoActs=[...new Set(A.flatMap(x=>x.ho.map(h=>h.c)))].sort(nat);
-  const where=S.stage==='Today'?(isOrg()?'At '+esc(ORGNAME())+'&rsquo;s Current State: each assessed activity at its assessed stage; Unassessed activities are read at their ceilings, Modeled':'At the Reference Model&rsquo;s Current State, the Human-only baseline. Choose an organization to see its Current State'):S.stage==='Human-only'?'At the Human-only baseline':S.stage==='Automation'?'Every activity at its Progression Ceiling':'Every activity up to '+S.stage+', or its ceiling if lower';
+  const where=S.stage==='Today'?(isOrg()?'At '+esc(ORGNAME())+'&rsquo;s Current State: each assessed activity at its assessed stage; Unassessed activities are read at their ceilings, Modeled':'At the Reference Model&rsquo;s Current State, the Human-only baseline. Choose an organization to see its Current State'):'Every activity at its Progression Ceiling';
   let h='<div class="card"><h3>Work products</h3><div class="sub">'+where+'.</div><div class="tiles">'+
     tile(CRUD.wps.length,'work products in the catalog')+tile(touched.length,'AI-touched where someone relies on them')+tile(nvp,'checked inputs, across '+Object.keys(roleCnt).length+' roles')+tile(nho,'unchecked inputs into High or Critical steps')+'</div><div class="prov">'+(S.stage==='Today'&&isOrg()?'Assessed: each activity&rsquo;s Current State from '+esc(ORGNAME())+'&rsquo;s records, with the activity CRUD.':'Modeled from the reference and the activity CRUD (all 118 activities confirmed).')+'</div></div>';
   const f=[];
-  if(!touched.length) f.push(S.stage==='Human-only'||S.stage==='Today'&&!isOrg()?'At the Human-only baseline no work product is AI-touched, so nothing needs checking. Choose a stage to move the work up the ramp.':'Up to '+S.stage+', AI only supplies inputs, so no work product reaches the next activity AI-touched. Checking starts once a producer reaches Augmentation.');
+  if(!touched.length) f.push(S.stage==='Today'&&!isOrg()?'At the Human-only baseline no work product is AI-touched, so nothing needs checking. Choose Progression Ceiling to see where checking would fall.':'At its Current State, AI only supplies inputs, so no work product reaches the next activity AI-touched. Checking starts once a producer reaches Augmentation.');
   else{
     const top=A.slice().sort((x,y)=>y.pts.length-x.pts.length)[0], rr=Object.entries(roleCnt).sort((x,y)=>y[1]-x[1]);
     f.push(touched.length+' of '+CRUD.wps.length+' work products are AI-touched where someone relies on them. '+esc(top.w.name)+' carries the most checking: '+top.pts.length+' checked inputs.');
@@ -1578,7 +1582,7 @@ function dataDash(){
   const A=wpScoped(),nvp=A.reduce((s,x)=>s+x.pts.length,0),nho=A.reduce((s,x)=>s+x.ho.length,0),touched=A.filter(x=>x.pts.length||x.ho.length);
   const hoActs=[...new Set(A.flatMap(x=>x.ho.map(h=>h.c)))];
   const una=S.stage==='Today'?DATA.acts.filter(a=>!curOf(a)).length:0;
-  const where=S.stage==='Today'?(isOrg()?'at '+esc(ORGNAME())+'&rsquo;s Current State':'at the Reference Model&rsquo;s Current State, the Human-only baseline')+(una?' (the '+una+' Unassessed read at their ceilings, Modeled)':''):S.stage==='Human-only'?'at the Human-only baseline':S.stage==='Automation'?'at the Progression Ceilings':'up to '+S.stage;
+  const where=S.stage==='Today'?(isOrg()?'at '+esc(ORGNAME())+'&rsquo;s Current State':'at the Reference Model&rsquo;s Current State, the Human-only baseline')+(una?' (the '+una+' Unassessed read at their ceilings, Modeled)':''):'at the Progression Ceilings';
   let h='<div class="tiles" style="margin-bottom:16px">'+tile(touched.length+' of '+A.length,'work products AI-touched where someone relies on them, '+where)+
     tile(nvp,'checked inputs: a person checks AI-touched work at a control point')+tile(nho,'unchecked inputs into High or Critical work, on '+hoActs.length+' activit'+(hoActs.length===1?'y':'ies'))+
     tile(A.filter(x=>!ddRelies(x).length).length,'work products no other activity relies on')+'</div>';
@@ -1608,7 +1612,7 @@ function dataByProc(){
   const A=wpScoped(),AW=Object.fromEntries(A.map(x=>[x.w.id,x])),nvp=A.reduce((s,x)=>s+x.pts.length,0),nho=A.reduce((s,x)=>s+x.ho.length,0),touched=A.filter(x=>x.pts.length||x.ho.length);
   const hoActs=[...new Set(A.flatMap(x=>x.ho.map(h=>h.c)))];
   const una=S.stage==='Today'?DATA.acts.filter(a=>!curOf(a)).length:0;
-  const where=S.stage==='Today'?(isOrg()?'at '+esc(ORGNAME())+'&rsquo;s Current State':'at the Reference Model&rsquo;s Current State, the Human-only baseline')+(una?' (the '+una+' Unassessed read at their ceilings, Modeled)':''):S.stage==='Human-only'?'at the Human-only baseline':S.stage==='Automation'?'at the Progression Ceilings':'up to '+S.stage;
+  const where=S.stage==='Today'?(isOrg()?'at '+esc(ORGNAME())+'&rsquo;s Current State':'at the Reference Model&rsquo;s Current State, the Human-only baseline')+(una?' (the '+una+' Unassessed read at their ceilings, Modeled)':''):'at the Progression Ceilings';
   const chk=(w,c)=>{const x=AW[w];return x.pts.some(q=>q.c===c)?'vp':x.ho.some(q=>q.c===c)?'ho':'no'};
   let h='<div class="tiles" style="margin-bottom:16px">'+tile(touched.length+' of '+A.length,'work products AI-touched where someone relies on them, '+where)+
     tile(nvp,'checked inputs: a person checks AI-touched work at a control point')+tile(nho,'unchecked inputs into High or Critical work, on '+hoActs.length+' activit'+(hoActs.length===1?'y':'ies'))+
