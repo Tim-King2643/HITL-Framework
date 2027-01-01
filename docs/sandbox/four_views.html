@@ -1254,14 +1254,20 @@ function dbOpen(code){const p=PROCS.find(x=>x.code===code);if(!p)return;
   const row=[...document.querySelectorAll('tr.proc')].find(r=>{const c=r.querySelector('.code');return c&&c.textContent===code;});
   if(row){try{const fr=window.frameElement;if(fr){P.scrollTo({top:fr.getBoundingClientRect().top+P.scrollY+row.getBoundingClientRect().top-70,behavior:'smooth'});}else row.scrollIntoView({behavior:'smooth'});}catch(e){row.scrollIntoView();}}
 }
+// Every activity chip in Work, People, Data and Findings shows the same five rows (Tim, Jan 1, 2027): an organization shows its Current State,
+// the Reference Model the Progression Ceiling, since its Current State is always Human-only.
+// What a chip's color or letter means is in the legend and its row; the detail behind it is one click away.
+function actTip(a){const r=dpAnalysis()[a.code],k=dbKind(a),cur=curOf(a),f=r.feeds;
+  const cp=k==='every'||k==='flag'?cpName(a)+(k==='every'?', every instance':', flagged instances'):k==='at'?'At '+f[0]+(f.length>1?' and '+(f.length-1)+' other'+(f.length>2?'s':''):''):'Needs a named control';
+  const row=(l,v)=>'<div><span style="opacity:.75">'+l+':</span> '+v+'</div>';
+  return '<div style="font-weight:600">'+a.code+' '+esc(a.name)+'</div>'+(isOrg()?row('Current State',cur||UNA):row('Progression Ceiling',derivedCeil(a)))+row('Consequence of Error',a.cons)+row('Accountable',esc(a.Aroles.map(rnT).join(', ')))+row('Control Point',cp+(isOrg()&&!cur?' (Modeled)':''));}
 {const tip=document.createElement('div');tip.className='db-tip';document.body.appendChild(tip);
- document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('.db-cell,[data-t],[data-d],[data-f]');
-  if(!el||!(el.dataset.c||el.dataset.t||el.dataset.d||el.dataset.f)){tip.style.display='none';return;}
-  if(el.dataset.f){const a=ACT[el.dataset.f],F=findAll()[a.code];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>'+esc(a.Aroles.map(rnT).join(', '))+' (Accountable) \u00b7 '+(isOrg()?'Current State '+curLbl(a)+' \u00b7 ':'')+'ceiling '+derivedCeil(a)+' \u00b7 '+a.cons+'<br>'+F.map(k=>FDM[k][1]).join('<br>');tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';return;}
-  if(el.dataset.d){const [w,c,k,pr]=el.dataset.d.split('|'),a=ACT[c],q=ACT[pr];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>Relies on '+esc((WPN[w]||{}).name||w)+(q?' from '+q.code+' at '+stageNowLbl(q):'')+'<br>'+esc(a.Aroles.map(rnT).join(', '))+' (Accountable) · '+stageNowLbl(a)+' · '+a.cons+'<br>'+DDK[k][0];tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';return;}
-  if(el.dataset.c){const a=ACT[el.dataset.c];tip.innerHTML='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>'+(dbWhere()==='cur'?'Current State ':'Ceiling ')+dbSt(a)+' \u00b7 '+HPCT[dbSt(a)]+'% H<br>Consequence of Error '+a.cons+'<br>Accountable '+esc(a.Aroles.map(rnT).join(', '))+'<br>'+DBK[dbKind(a)][0];}
-  else tip.innerHTML=el.dataset.t;
-  tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';});}
+ const place=e=>{tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px';};
+ document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('.db-cell,[data-a],[data-t],[data-d],[data-f]');
+  const act=el&&ACT[el.dataset.a||el.dataset.c||el.dataset.f||(el.dataset.d||'').split('|')[1]];
+  if(act){tip.innerHTML=actTip(act);place(e);return;}
+  if(!el||!el.dataset.t){tip.style.display='none';return;}
+  tip.innerHTML=el.dataset.t;place(e);});}
 
 /* ---------- People dashboard (GR-061) ---------- */
 // One panel per role with a RACI chip per activity, grouped by process group and process, for the selected group.
@@ -1303,7 +1309,7 @@ const PDLIGHT=['#6895C8','#9CBBE0','#CFDDF0','#E3E8F0','#B8873F'];
 function pdBg(a,l,enc){return enc==='stage'?DOT[dbSt(a)]:enc==='cons'?CONSC[a.cons]:enc==='dp'?DBK[dbKind(a)][1]:PDC[l][1];}
 function pdChip(a,n,enc){enc=enc||'raci';const l=letterOf(a,n),v=PDC[l],bg=l?pdBg(a,l,enc):'';
   const fg=!l?'':enc==='raci'?v[2]:PDLIGHT.includes(bg)?'#0D2D4F':'#fff';
-  return '<i class="pd-chip'+(l?'':' n')+'" data-t="'+escA('<span style="opacity:.75">'+a.code+'</span> '+a.name+'<br>'+esc(rnT(n))+': '+(l?v[0]+(l==='A'&&!a.R.length?', and does the work':''):'no RACI letter')+'<br>Accountable '+a.Aroles.map(rnT).join(', ')+(a.R.length?' · Responsible '+a.R.map(rnT).join(', '):'')+'<br>'+(enc==='stage'||enc==='dp'?(dbWhere()==='cur'?'Current State ':'Ceiling ')+dbSt(a):'Ceiling '+derivedCeil(a))+' · Consequence of Error '+a.cons+(enc==='dp'?'<br>'+DBK[dbKind(a)][0]:''))+'"'+(l?' style="background:'+bg+';color:'+fg+'"':'')+'>'+l+'</i>';}
+  return '<i class="pd-chip'+(l?'':' n')+'" data-a="'+a.code+'"'+(l?' style="background:'+bg+';color:'+fg+'"':'')+'>'+l+'</i>';}
 // The dashboard legend for the chosen coloring; the letter on a square is always the role's RACI letter.
 function pdLegend(){
   if(S.penc==='raci') return Object.entries(PDC).map(([k,v])=>'<span><i class="pd-chip" style="display:inline-block;background:'+v[1]+';color:'+v[2]+'">'+k+'</i>'+v[0]+'</span>').join('')+'<span><i class="pd-chip n" style="display:inline-block"></i>No letter</span>';
@@ -1609,9 +1615,9 @@ function dataByProc(){
     tile(A.filter(x=>!ddRelies(x).length).length,'work products no other activity relies on')+'</div>';
   const leg=S.denc2==='crud'?Object.entries(CRC).map(([k,v])=>'<span><i class="pd-chip" style="display:inline-block;background:'+v[1]+';color:'+v[2]+'">'+k+'</i>'+v[0]+'</span>').join('')+'<span><i class="pd-chip n" style="display:inline-block"></i>Does not touch it</span>'
     :Object.values(DDK).map(([l,c])=>'<span><i class="db-sw" style="background:'+c+'"></i>'+l+'</span>').join('')+'<span style="color:var(--lgray)">The letter is the activity&rsquo;s CRUD letter; a blank square, it does not touch the work product</span>';
-  const chip=(a,w)=>{const ops=crudOf(a.code,w),l=ops[0]||'';if(!l)return '<i class="pd-chip n"></i>';
+  const chip=(a,w)=>{const ops=crudOf(a.code,w),l=ops[0]||'';if(!l)return '<i class="pd-chip n" data-a="'+a.code+'"></i>';
     const k=S.denc2==='check'?chk(w,a.code):null,bg=k?DDK[k][1]:CRC[l][1],fg=k?(k==='no'?'#0D2D4F':'#fff'):CRC[l][2];
-    return '<i class="pd-chip" data-t="'+escA('<span style="opacity:.75">'+a.code+'</span> '+a.name+'<br>'+ops.map(o=>CRC[o][0]+'s').join(', ')+' '+(WPN[w]||{}).name+' <span style="opacity:.75">'+w+'</span><br>'+a.Aroles.join(', ')+' (Accountable) · '+stageNowLbl(a)+' · '+a.cons+(k?'<br>'+DDK[k][0]:''))+'" style="background:'+bg+';color:'+fg+'">'+l+'</i>';};
+    return '<i class="pd-chip" data-a="'+a.code+'" style="background:'+bg+';color:'+fg+'">'+l+'</i>';};
   const card=p=>{const L=p.acts.map(c=>ACT[c]).filter(Boolean);if(!L.length)return '';
     const ws={};L.forEach(a=>{const x=CRUD.crud[a.code];if(!x)return;['C','U','D','R'].forEach(k=>x[k].forEach(w=>{if(WPN[w])(ws[w]=ws[w]||new Set()).add(k)}));});
     const rank=w=>ws[w].has('C')?0:ws[w].has('U')||ws[w].has('D')?1:2,ids=Object.keys(ws).sort((a,b)=>rank(a)-rank(b)||nat(a,b));
@@ -1639,7 +1645,7 @@ function findSide(){
   if(S.fview==='ready') return rdySide();
   return '<div class="q">'+VIEWS[3].q+'</div>'+
    '<h5>Show</h5><div class="stack">'+[['ready','Readiness'],['dash','Findings map'],['sum','Summary and exceptions']].map(o=>'<button class="'+(S.fview===o[0]?'on':'')+'" onclick="setFView(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-   (dash?'<p style="margin-top:10px">Every finding on one map: one column per process group, one card per process, one square per activity, colored by the most serious finding on it'+(org?' for '+esc(ORGNAME())+', at its Current State':', with every activity at its Progression Ceiling')+'. Hover a square for all its findings; click a card or square to open the activity in Work.</p>':'<p style="margin-top:10px">'+(org?'Where '+esc(ORGNAME())+' departs from the reference, and the few items that need a decision. Every number is read from its assessment and override records.':'The reference at a glance, drawn from the other three views, and the latest change made to it. Select an organization for its executive summary and exceptions.')+'</p>')+
+   (dash?'<p style="margin-top:10px">Every finding on one map: one column per process group, one card per process, one square per activity, colored by the most serious finding on it'+(org?' for '+esc(ORGNAME())+', at its Current State':', with every activity at its Progression Ceiling')+'. Summary and exceptions lists every finding; click a card or square to open the activity in Work.</p>':'<p style="margin-top:10px">'+(org?'Where '+esc(ORGNAME())+' departs from the reference, and the few items that need a decision. Every number is read from its assessment and override records.':'The reference at a glance, drawn from the other three views, and the latest change made to it. Select an organization for its executive summary and exceptions.')+'</p>')+
    gselHtml()+
    (!dash?'<h5>Show</h5>'+btns([['exec','Executive summary'],['exc','Exceptions report']],'fmode'):'')+
    '<div class="pl"><a href="../wip/requirements_register.html">Requirements Register</a>: what Tim and GiGi have decided and what still needs a decision.<br><a href="../wip/production_changelog.html">Change log</a>: every change made to the reference, and why.</div>'+
@@ -1769,14 +1775,12 @@ function rdySide(){const org=isOrg();
   const opts=[['gate','Readiness Gate'],['te','Technical / process'],['role','Role readiness'],['org','Organizational readiness'],['over','Governance oversight'],['gdp','Decision point record']];
   return '<div class="q">Is each activity ready for its next step?</div>'+
    '<h5>Show</h5><div class="stack">'+[['ready','Readiness'],['dash','Findings map'],['sum','Summary and exceptions']].map(o=>'<button class="'+(S.fview===o[0]?'on':'')+'" onclick="setFView(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-   '<p style="margin-top:10px">'+(org?'One square per activity, colored by the Readiness Gate for its next step: the step after '+esc(ORGNAME())+'&rsquo;s Current State. A dashed square has nothing assessed for that step yet, so the map doubles as the list of what to assess next. Hover a square for what holds it; click it to open its gate in Work.':'Readiness is assessed per organization and cannot be modeled, so in the Reference Model every next step shows as Not yet assessed: each activity starts at the Human-only baseline. Choose an organization to assess its Readiness Gates.')+'</p>'+gselHtml()+
+   '<p style="margin-top:10px">'+(org?'One square per activity, colored by the Readiness Gate for its next step: the step after '+esc(ORGNAME())+'&rsquo;s Current State. A dashed square has nothing assessed for that step yet, so the map doubles as the list of what to assess next. Click a square to open its gate in Work and see what holds it.':'Readiness is assessed per organization and cannot be modeled, so in the Reference Model every next step shows as Not yet assessed: each activity starts at the Human-only baseline. Choose an organization to assess its Readiness Gates.')+'</p>'+gselHtml()+
    '<h5>Color the squares by</h5><div class="stack">'+opts.map(o=>'<button class="'+(rEnc()===o[0]?'on':'')+'" onclick="S.renc=\''+o[0]+'\';render()">'+o[1]+'</button>').join('')+'</div>'+
    '<h5>Reading it</h5><p>The gate clears only when every check clears: Technical / process, Role readiness, Organizational readiness and, on High or Critical work, Governance oversight. Once any check for the step is assessed, one not yet assessed counts as Insufficient Evidence, which holds the step (gray is never converted).</p>';}
 function rdyMain(){const org=isOrg(),A=WACTS(),K=RDYK[rEnc()],G={};A.forEach(a=>G[a.code]=rdyGate(a));
   const key=a=>rdyKey(a,G[a.code]),KM=Object.fromEntries(K.k.map(x=>[x[0],x])),cnt={};K.k.forEach(x=>cnt[x[0]]=0);A.forEach(a=>cnt[key(a)]++);
   const sw=x=>'<i class="db-sw'+(x[0]==='none'?' u':'')+'" style="background:'+x[2]+'"></i>';
-  const tip=a=>{const g=G[a.code],t='<span style="opacity:.75">'+a.code+'</span> '+esc(a.name)+'<br>'+(org?'Current State '+(g.cur||'not assessed')+(g.to?' &rarr; next step '+g.to:'')+' &middot; ':'')+a.cons+'<br>'+K.t+': '+KM[key(a)][1];
-    return escA(t+(rEnc()!=='gdp'&&g.msg?'<br>'+g.msg:rEnc()!=='gdp'&&g.why&&g.why.length?'<br>'+g.why.join('<br>'):rEnc()==='gdp'&&key(a)==='miss'?'<br>Missing: '+gdpMissing(a,dpAnalysis()[a.code]).map(k=>GDPF[k].toLowerCase()).join(', '):''));};
   let h='';
   if(rEnc()==='gdp'){const dp=A.filter(a=>dpAnalysis()[a.code].dp);
     h+='<div class="tiles" style="margin-bottom:16px">'+tile(dp.length,'control points'+(org?' at '+esc(ORGNAME())+'&rsquo;s Current State':' at the ceilings'))+tile(cnt.ok,'records complete and approved')+tile(cnt.prop,'complete, proposed for review')+tile(cnt.miss,'missing a required field')+'</div>';}
@@ -1789,7 +1793,7 @@ function rdyMain(){const org=isOrg(),A=WACTS(),K=RDYK[rEnc()],G={};A.forEach(a=>
    '<div class="db-legend">'+K.k.filter(x=>cnt[x[0]]).map(x=>'<span>'+sw(x)+esc(x[1])+' ('+cnt[x[0]]+')</span>').join('')+'</div><div class="db-grid">'+
    WGROUPS().map(([gc,gn])=>'<div class="db-col"><h4><span class="code">'+gc+'</span>'+esc(gn)+'</h4>'+PROCS.filter(p=>p.g===gc).map(p=>{const L=p.acts.map(c=>ACT[c]).filter(Boolean),n=fig(L);
      return '<div class="db-proc" onclick="dbOpen(\''+p.code+'\')"><div class="db-pn"><span><span class="code">'+p.code+'</span> '+esc(p.name)+'</span><span class="h"'+(n?'':' style="color:var(--lgray)"')+'>'+n+'</span></div><div class="db-cells">'+
-       L.map(a=>'<i class="db-cell'+(key(a)==='none'?' u':'')+'" data-t="'+tip(a)+'" onclick="event.stopPropagation();rdyOpen(\''+p.code+'\',\''+a.code+'\')" style="background:'+KM[key(a)][2]+'"></i>').join('')+'</div></div>';}).join('')+'</div>').join('')+'</div></div>';
+       L.map(a=>'<i class="db-cell'+(key(a)==='none'?' u':'')+'" data-a="'+a.code+'" onclick="event.stopPropagation();rdyOpen(\''+p.code+'\',\''+a.code+'\')" style="background:'+KM[key(a)][2]+'"></i>').join('')+'</div></div>';}).join('')+'</div>').join('')+'</div></div>';
   if(org&&rEnc()!=='gdp'){const why={};A.forEach(a=>(G[a.code].why||[]).forEach(w=>{const n=w.replace(/: .*$/,'');(why[n]=why[n]||{not:0,ins:0,n:0}).n++;why[n][/Not (met|Ready)$/.test(w)?'not':'ins']++;}));
     const R=Object.entries(why).sort((x,y)=>y[1].n-x[1].n),mx=R.length?R[0][1].n:1;
     h+='<div class="card"><h3>What&rsquo;s holding the work</h3><div class="sub">Across the assessed next steps: each check or readiness dimension, by how many steps it holds. Red is Not met or Not Ready; gray is Insufficient Evidence.</div>'+
